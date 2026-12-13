@@ -1,0 +1,5 @@
+const CACHE='omaha-pwa-2.4.86';const ROOT=new URL('./',self.location.href);const FILES=['./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(FILES.map(f=>new Request(new URL(f,ROOT),{cache:'reload'})));})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('omaha-pwa-')&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
+self.addEventListener('message',e=>{if(e.data?.type==='ACTIVATE')self.skipWaiting();});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==ROOT.origin||!u.pathname.startsWith(ROOT.pathname))return;if(e.request.mode==='navigate'&&(u.pathname===ROOT.pathname||u.pathname===new URL('index.html',ROOT).pathname)){e.respondWith(caches.open(CACHE).then(async c=>await c.match(new URL('index.html',ROOT))||fetch(e.request)));return;}if(FILES.some(f=>new URL(f,ROOT).pathname===u.pathname))e.respondWith(caches.open(CACHE).then(async c=>await c.match(e.request,{ignoreSearch:true})||fetch(e.request)));});
