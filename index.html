@@ -5,7 +5,7 @@
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#101513">
 <link rel="icon" href="./icon-192.png">
-<title>Omaha Pot Rechner V2.4.97</title>
+<title>Omaha Pot Rechner V2.4.99</title>
 <style>
 * {
   box-sizing:border-box
@@ -187,7 +187,7 @@ header{font-size:1.6rem;line-height:1.05} #heard{margin-bottom:5px;font-weight:4
 #playerDone,#wordsDialog button[id$="Done"]{width:100%}
 #settingsHome button[hidden],#profileHome[hidden]{display:none!important} #profileHome button,#geberRows button,#fbSave,#fbBack,#fbControls button{background:#176534;color:white;min-height:44px;border-radius:12px;margin:5px 0} #geberRows label{display:block;padding:12px;border:1px solid #40594c;border-radius:12px;margin:10px 0} #geberRows input{font-size:22px;font-weight:bold;width:100%} #fbControls section{padding:12px;border:1px solid #40594c;border-radius:12px;margin:12px 0} #fbControls input[type=range]{width:100%;accent-color:#36b65a} </style>
 <main>
-<section id="gameView"><div class="topline"><span id="appVersion">V2.4.97</span><div id="heard" aria-live="polite"></div><span aria-hidden="true"></span></div><header>
+<section id="gameView"><div class="topline"><span id="appVersion">V2.4.99</span><div id="heard" aria-live="polite"></div><span aria-hidden="true"></span></div><header>
 <span id="street">BEREIT</span>
 
 <span id="count">0 Spieler</span>
@@ -315,12 +315,13 @@ function dropSpeech436(){if(settings.audioLatest436===false)return;speechQueue=s
 function resumeRecognition() {
     if (mic && (!speaking || barge464()) && (['continuous','wake'].includes(settings.micMode))) startMic();
 }
+let straddleTiming498=false;
 let immediateSpeech451=false,shortGap487=false,shortBatch487=[];function shortConfirm487(n){speak('All-in mit '+spokenAmount(n),true,settings.speechRate,0);shortGap487=true;}
 function speak(text, force=false, rate=settings.speechRate, delay=settings.answerDelay) {
-    if(immediateSpeech451 && delay===settings.answerDelay)delay=0;
+    if(straddleTiming498||(immediateSpeech451 && delay===settings.answerDelay))delay=0;
     if ((!settings.voice && !force) || !window.speechSynthesis) return;
     speechQueue.push({game436:speechKind436,instant451:immediateSpeech451,text:String(text).replace(/\b\d+[.,]\d{2}\b/g, x=>spokenAmount(Number(x.replace(",",".")))),rate:safeRate(rateContext459??(rate===settings.speechRate?rateFor459(text):rate)),delay:Number(delay)||0,volume:Math.max(0,Math.min(1,((force&&$('settingsDialog').open?draft?.speechVolume:settings.speechVolume)??100)/100)),voice:force&&$('settingsDialog').open?draft?.speechVoice:settings.speechVoice});
-    if(shortGap487){speechQueue.at(-1).delay=150;shortGap487=false;}if(repeatItem467)Object.assign(speechQueue.at(-1),repeatItem467);else if(!replaySpeech467)repeatBlock467.push({...speechQueue.at(-1)});
+    if(shortGap487){speechQueue.at(-1).delay=0;shortGap487=false;}if(repeatItem467)Object.assign(speechQueue.at(-1),repeatItem467);else if(!replaySpeech467)repeatBlock467.push({...speechQueue.at(-1)});
     if (speaking) return;
     speaking = true;
     if (rec && !barge464()) { if((['continuous','wake'].includes(settings.micMode))) { pauseMainMic(); } else cancelMic(); }
@@ -946,8 +947,8 @@ function startMic() {
     r.onerror = e => { if(rec !== r) return; if(!['no-speech','aborted'].includes(e.error)) { if((['continuous','wake'].includes(settings.micMode))&&['network','audio-capture'].includes(e.error)){failure490=e.error;micNetwork490++;}else{cancelMic();error('Mikrofon: '+e.error);} } };
     r.onend = () => {
         if(rec !== r || tapExpired()) return; rec = null; listening = false; wakeTalking231=false; clearTimeout(timer);
-        if(tapPTT()&&mic){if(!tapDeadline)armTapWait();pttRetry=setTimeout(()=>{if(mic&&tapPTT())startMic();},350);return;}
-        if(ptt && held && !finishing) { pttRetry=setTimeout(()=>{if(held && mic && !speaking) startMic();},150); return; }
+        if(tapPTT()&&mic){if(!tapDeadline)armTapWait();pttRetry=setTimeout(()=>{if(mic&&tapPTT())startMic();},retryDelay490(started490?0:++continuousFailures));return;}
+        if(ptt && held && !finishing) { pttRetry=setTimeout(()=>{if(held && mic && !speaking) startMic();},retryDelay490(started490?0:++continuousFailures)); return; }
         if(ptt) { const t=pttText.join(' '); pttText=[]; mic=false; finishing=false; micUI(); if(t && !speaking) voiceCommand(t); }
         else if((['continuous','wake'].includes(settings.micMode)) && mic) { if(!speaking||barge464()) scheduleContinuous(failure490?retryDelay490(micNetwork490,true):retryDelay490(started490?0:++continuousFailures)); }
         else { mic=false; micUI(); }
@@ -982,7 +983,7 @@ window.addEventListener('pointerup',e=>{if(e.pointerId===touchPointer){touchPoin
 window.addEventListener('pointercancel',e=>{if(e.pointerId===touchPointer)cancelMic();},true);
 $('mic').onclick=()=>{if(dialogStep||question){stopDialogMic();listenOnce();return;}if(tapPTT()){shortPTT();return;}if(settings.micMode==='ptt')return; unlock(); if(mic){cancelMic();return;} mic=true;micUI();startMic();};
 window.addEventListener('blur',()=>{if((!['continuous','wake'].includes(settings.micMode))&&(touchPointer===null||document.hidden))cancelMic();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if((['continuous','wake'].includes(settings.micMode))){clearTimeout(continuousRetry);const old=rec;rec=null;if(old)try{old.abort()}catch{};}else cancelMic();}else if(mic&&(['continuous','wake'].includes(settings.micMode)))scheduleContinuous();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopDialogMic();if((['continuous','wake'].includes(settings.micMode))){clearTimeout(continuousRetry);const old=rec;rec=null;if(old)try{old.abort()}catch{};}else cancelMic();}else if(mic&&(['continuous','wake'].includes(settings.micMode))){if(dialogStep||question)retryDialogMic();else scheduleContinuous();}});
 
 // Stable storage key, independent of application version.
 const WORD_KEY='omahaSpeechSchool';let dictionary={};try{dictionary=JSON.parse(profileRead(WORD_KEY)||'{}')||{}}catch{}
@@ -996,22 +997,26 @@ function learnWord(target,heard){target=norm(target);heard=norm(heard);if(!heard
 function corrected(raw){let t=norm(raw).replace(/\bplayers?\b/g,'spieler').replace(/\bnext round\b/g,'naechste runde').replace(/\b(?:wait a moment|one moment|hold on)\b/g,'moment').replace(/\bcancel\b/g,'abbrechen').replace(/\b(times)\b/g,'mal');const exact=Object.entries(dictionary).find(([k,vs])=>vs.some(v=>norm(v)===t));if(exact)return exact[0];for(const [k,vs] of Object.entries(dictionary).sort((a,b)=>Math.max(0,...b[1].map(x=>x.length))-Math.max(0,...a[1].map(x=>x.length))))for(const v of vs){if(!v)continue;const re=new RegExp('(^|[^a-z0-9])'+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^a-z0-9])','g');t=t.replace(re,(_,p)=>p+k);}return t;}
 function distance(a,b){let r=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(q[j-1]+1,r[j]+1,r[j-1]+(a[i-1]!==b[j-1]));r=q;}return r[b.length];}
 function promptSpeech(t){if((['continuous','wake'].includes(settings.micMode)))pauseMainMic();stopDialogMic();$('speechPrompt').hidden=false;$('speechPrompt').textContent=t;speak(t,true);if(!window.speechSynthesis&&(dialogStep||question||training))listenOnce();}
-let dialogRetry=null, dialogDeadline=0, dialogTimeout=null;
+let dialogRetry=null, dialogDeadline=0, dialogTimeout=null, dialogFailures498=0, dialogNetwork498=0;
+function continuousDialog498(){return !training&&['continuous','wake'].includes(settings.micMode);}
+function unlimitedWinner498(){return continuousDialog498()&&dialogStep?.step==='winner210';}
 function stopDialogMic(){clearTimeout(dialogTimeout);dialogDeadline=0;clearTimeout(dialogRetry);dialogRetry=null;const old=oneRec;oneRec=null;if(old)try{old.abort()}catch{}}
-function retryDialogMic(){clearTimeout(dialogRetry);if(!(dialogStep||question||training))return;const d=dialogStep;dialogRetry=setTimeout(()=>{dialogRetry=null;if(dialogStep===d&&!speaking&&!oneRec&&(dialogStep||question||training))listenOnce();},350);}
+function retryDialogMic(delay=0){clearTimeout(dialogRetry);if(!(dialogStep||question||training)||document.hidden)return;const d=dialogStep,q=question,t=training;dialogRetry=setTimeout(()=>{dialogRetry=null;if(dialogStep===d&&question===q&&training===t&&!speaking&&!oneRec&&(dialogStep||question||training))listenOnce();},training?Math.max(350,delay):delay);}
 function listenOnce(){
- if(oneRec||speaking||!(dialogStep||question||training)||(training&&(!trainingMic||training.pending!=null)))return;
+ if(oneRec||speaking||document.hidden||!(dialogStep||question||training)||(training&&(!trainingMic||training.pending!=null)))return;
+ clearTimeout(dialogRetry);dialogRetry=null;clearTimeout(dialogTimeout);
  const R=recognizer416();if(!R){$('status').textContent='Spracherkennung nicht verfügbar. Texteingabe verwenden.';return;}
- const r=new R();oneRec=r;r.lang=training?trainingLocale():recognitionLang();r.continuous=false;r.interimResults=true;r.maxAlternatives=1;
+ const r=new R();oneRec=r;let started498=false,failure498=null;r.lang=training?trainingLocale():recognitionLang();r.continuous=false;r.interimResults=true;r.maxAlternatives=1;
  const wait=Math.max(15,Number(settings.micSeconds)||15)*1000;
- function arm(){clearTimeout(dialogTimeout);if(!dialogDeadline)dialogDeadline=Date.now()+wait;dialogTimeout=setTimeout(()=>{stopDialogMic();$('status').textContent='Keine Antwort erkannt. PTT antippen zum Wiederholen oder Text eingeben.';},Math.max(0,dialogDeadline-Date.now()));}
+ function arm(){clearTimeout(dialogTimeout);if(unlimitedWinner498()){dialogDeadline=0;return;}if(!dialogDeadline)dialogDeadline=Date.now()+wait;dialogTimeout=setTimeout(()=>{stopDialogMic();$('status').textContent='Keine Antwort erkannt. PTT antippen zum Wiederholen oder Text eingeben.';},Math.max(0,dialogDeadline-Date.now()));}
  function protect(){clearTimeout(dialogTimeout);dialogDeadline=0;}
- r.onstart=()=>{if(oneRec===r){arm();$('status').textContent='Mikrofon bereit – bitte antworten.';}};
+ r.onstart=()=>{if(oneRec===r){started498=true;dialogFailures498=0;arm();$('status').textContent='Mikrofon bereit – bitte antworten.';}};
  r.onspeechstart=()=>{if(oneRec===r)protect();};
- r.onresult=e=>{if(oneRec!==r)return;protect();for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(!training){$('heard').textContent=t;$('cmd').value=t;}if(!e.results[i].isFinal)continue;stopDialogMic();if(quickPending?.type==='allin'&&!allinVoice461(t)){retryDialogMic();return;}if(!training&&settings.strictWords&&!strictAccept(t)){doet();$('status').textContent='Antwort nicht erkannt – bitte wiederholen.';retryDialogMic();return;}voiceCommand(t);setTimeout(()=>{if(!dialogStep&&!question&&!training)resumeRecognition();},300);return;}};
- r.onend=()=>{if(oneRec!==r)return;oneRec=null;retryDialogMic();};
- r.onerror=e=>{if(oneRec!==r)return;oneRec=null;if(['no-speech','aborted','network','audio-capture'].includes(e.error)){retryDialogMic();return;}stopDialogMic();$('status').textContent='Mikrofon: '+e.error+' – Texteingabe verwenden.';};
- try{r.start();dialogTimeout=setTimeout(()=>{if(oneRec===r&&!dialogDeadline){stopDialogMic();$('status').textContent='Mikrofon nicht bereit – PTT erneut antippen.';}},10000);}catch{stopDialogMic();$('status').textContent='Mikrofon konnte nicht gestartet werden. PTT erneut antippen.';}
+ r.onresult=e=>{if(oneRec!==r)return;protect();for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(!training){$('heard').textContent=t;$('cmd').value=t;}if(!e.results[i].isFinal)continue;dialogFailures498=0;dialogNetwork498=0;stopDialogMic();if(quickPending?.type==='allin'&&!allinVoice461(t)){retryDialogMic();return;}if(!training&&settings.strictWords&&!strictAccept(t)){doet();$('status').textContent='Antwort nicht erkannt – bitte wiederholen.';retryDialogMic();return;}voiceCommand(t);setTimeout(()=>{if(dialogStep||question||training){if(!speaking&&!oneRec)retryDialogMic();}else resumeRecognition();},training?300:0);return;}};
+ r.onend=()=>{if(oneRec!==r)return;oneRec=null;clearTimeout(dialogTimeout);retryDialogMic(failure498?retryDelay490(dialogNetwork498,true):retryDelay490(started498?0:++dialogFailures498));};
+ r.onerror=e=>{if(oneRec!==r)return;if(['no-speech','aborted','network','audio-capture'].includes(e.error)){if(['network','audio-capture'].includes(e.error)){failure498=e.error;dialogNetwork498++;}return;}stopDialogMic();$('status').textContent='Mikrofon: '+e.error+' – Texteingabe verwenden.';};
+ function failedStart498(){stopDialogMic();if(continuousDialog498()){retryDialogMic(retryDelay490(++dialogFailures498));return;}$('status').textContent='Mikrofon konnte nicht gestartet werden. PTT erneut antippen.';}
+ try{r.start();dialogTimeout=setTimeout(()=>{if(oneRec===r&&!started498)failedStart498();},10000);}catch{failedStart498();}
 }
 
 function suggest(raw){let t=norm(raw);let candidates=vocab.filter(v=>!['ja','nein','omaha'].includes(v)).map(v=>[v,distance(t,v)]).filter(x=>x[1]<=Math.max(2,Math.floor(t.length*.4))).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);if(!candidates.length){doet();$('status').textContent='Befehl nicht erkannt: '+raw;return false;}question={raw:t,candidates};promptSpeech('Meinst du '+candidates[0]+'?');}
@@ -1019,7 +1024,7 @@ function seatOf(t){t=norm(t).replace(/^platz\s+/,'');return roster.find(p=>p.act
 function askStep(step,t){dialogStep.step=step;promptSpeech(t);}
 function isOmahaMode(t){const x=t.replace(/[^a-z ]/g,' ').trim().replace(/\s+/g,' ');return /(?:^| )(?:omaha|omah|omaha poker|oma ha|oma|o maha|oh maha|normal|plo)(?: |$)/.test(x)|| (x.length>=4&&distance(x,'omaha')<=2);}
 function guided(t){if(dialogStep?.step==='quickAmount')return quickFinish(t);const d=dialogStep;t=t.replace(/[.!?]+$/g,'').trim();if(t==='abbrechen'){dialogStep=null;stopDialogMic();$('speechPrompt').hidden=true;resumeRecognition();return;}switch(d.step){case 'mode':if(/(?:bomb|bomp|bumm|bom)[ -]*(?:pot|pott|pod|board)?|double[ -]*board|doppel[ -]*board/.test(t)&&settings.bomb){d.bomb=true;askStep('count','Wie viele Spieler?');}else if(isOmahaMode(t)){d.bomb=false;askStep('count','Wie viele Spieler?');}else promptSpeech('Nicht verstanden. Omaha oder BombPot?');break;case 'ante':d.a=num(t);if(!valid(d.a)||!d.a)return promptSpeech('Bitte gültigen Einsatz nennen.');finishGuided(0,false);break;case 'count':d.n=num(t.replace(/\s*spieler$/,''));if(!Number.isInteger(d.n)||d.n<3||d.n>d.list.length)return promptSpeech('Bitte gültige Spielerzahl nennen.');d.abs=[];if(!settings.tableNames){d.list=d.list.slice(0,d.n);d.btn=1;if(d.bomb)return askStep('ante','Welcher Einsatz pro Spieler?');askStep('straddleYes','Straddle, ja oder nein?');break;}if(d.n<d.list.length)askStep('abs','Wer fehlt?');else askStep('btn','Wer ist Dealer Button?');break;case 'abs':d.abs=t.split(/\s*(?:,| und | & )\s*/).map(seatOf);if(d.abs.length!==d.list.length-d.n||d.abs.some(x=>!x)||new Set(d.abs).size!==d.abs.length)return promptSpeech('Bitte alle fehlenden Spieler nennen.');askStep('btn','Wer ist Dealer Button?');break;case 'btn':d.btn=seatOf(t);if(!d.btn||d.abs.includes(d.btn))return promptSpeech('Bitte teilnehmenden Button nennen.');if(d.bomb)return askStep('ante','Welcher Einsatz pro Spieler?');askStep('straddleYes','Straddle, ja oder nein?');break;case 'straddleYes':if(/^(ja|yes)$/.test(t)){askStep('straddle','Welche oder wie viele Straddles?');}else if(/^(nein|no|ohne|kein straddle)$/.test(t)){finishGuided(0,false);}else promptSpeech('Bitte ja oder nein sagen.');break;case 'straddle':{let b=/button/.test(t),x=t.replace(/button[ -]*straddle|straddle[ -]*button/g,'').replace(/\bund\b/g,'').trim(),k=0;if(x==='straddle')k=1;else if(/re[ -]*re[ -]*straddle/.test(x))k=3;else if(/re[ -]*straddle/.test(x))k=2;else if(/^(kein straddle|ohne|nein|0)$/.test(x)||!x)k=0;else {let m=x.match(/^(.*?)\s*(?:x|mal)(?:\s*straddle)?$/);if(m)k=num(m[1]);else if((m=x.match(/^straddle\s+(.+)$/)))k=Math.log2(num(m[1])/settings.bb);else if(/^([1-6]|ein|eins|zwei|drei|vier|fuenf|sechs)$/.test(x))k=num(x);else k=null;}if(!Number.isInteger(k)||k<0||k>d.n-3)return promptSpeech('Straddle nicht eindeutig. Bitte wiederholen.');finishGuided(k,b);break;}}}
-function finishGuided(k,b){const d=dialogStep,l=d.list.filter(p=>!d.abs.includes(p.seat)),j=l.findIndex(p=>p.seat===d.btn);dialogStep=null;stopDialogMic();$('speechPrompt').hidden=true;startSeats=[...l.slice(j),...l.slice(0,j)];startCore(d.n,k,b,d.bomb,d.a||5);startSeats=null;setTimeout(resumeRecognition,350);}
+function finishGuided(k,b){const d=dialogStep,l=d.list.filter(p=>!d.abs.includes(p.seat)),j=l.findIndex(p=>p.seat===d.btn);dialogStep=null;stopDialogMic();$('speechPrompt').hidden=true;startSeats=[...l.slice(j),...l.slice(0,j)];startCore(d.n,k,b,d.bomb,d.a||5);startSeats=null;setTimeout(resumeRecognition,0);}
 
 function strictStraddle(t){return /^(?:(?:button[ -]*straddle|straddle[ -]*button)(?:\s+und\s+|\s+))?(?:re[ -]*re[ -]*straddle|re[ -]*straddle|straddle(?:\s+(?:eins|ein|zwei|vier|acht|\d+))?|(?:\d+|ein|eins|zwei|drei|vier|fuenf|sechs)\s*(?:x|mal)(?:\s*straddle)?|[1-6]|ein|eins|zwei|drei|vier|fuenf|sechs|button[ -]*straddle|straddle[ -]*button|kein straddle|ohne|nein|0)$/.test(t);}
 function strictSeatList(t,resolve){const a=t.split(/\s*(?:,| und | & )\s*/);return a.length>0&&a.every(v=>!!resolve(v));}
@@ -1242,7 +1247,7 @@ const command210=command;command=function(raw){const t=corrected(raw).replace(/[
 // Shared engine, alternate presentation.
 const oldNum210=num;num=function(t){const x=norm(t).replace(/\s+/g,' ');if(/^(halber|ein halber|fuenfzig klein|50 klein)$/.test(x))return .5;const m=x.match(/^(.+?)\s+halb$/);if(m){const v=oldNum210(m[1]);return v!==null&&Number.isInteger(v)?v+.5:null;}return oldNum210(t);};
 let compact210=localStorage.getItem('omahaView210')==='compact', session210=false, absent210=new Set(), pending210=null;
-const root210=document.createElement('section');root210.id='compact210';root210.innerHTML=`<div class="cHead"><div id="cMode"></div><button id="cMenu" aria-label="Menü">☰</button><div id="cCount"></div></div><nav id="cNav" hidden><button data-menu="settingsOpen">⚙ Einstellungen <span class="version216">V2.4.97</span></button><button data-menu="switch">▣ Spielansicht wechseln</button><button data-menu="rosterOpen">♧ Tischbelegung</button><button data-menu="geberOpen">♩ Geberprofile</button><button data-menu="newgame">⊕ Neues Spiel</button><button data-menu="close">Schließen</button></nav><div class="cHeader"><div id="cAbsent"></div><div><h2 id="cStreet"></h2><small>GESAMTPOT</small><h2 id="cPot"></h2></div><div id="cRight"></div></div><div id="cInfo"></div><div id="cBefore"></div><div class="cRow"><button id="cNext">FLOP</button><button id="cAll">ALL-IN</button></div><div class="cBig"><button id="cMax"><span class="potLine217">POT</span><span class="potLine217">RAISE</span><strong id="cMaxValue" class="potLine217"></strong></button><div><button id="cNew">Neue Hand</button><button id="cUndo">↶<br>Rückgängig</button></div></div><div class="cInput" id="cInput"><button id="cPad" aria-label="Zahlenpad">▦</button></div><div class="cRow" id="cBottom"><button id="cCall">CALL</button><button id="cFold">FOLD</button></div><div id="cStatus" role="status"></div>`;
+const root210=document.createElement('section');root210.id='compact210';root210.innerHTML=`<div class="cHead"><div id="cMode"></div><button id="cMenu" aria-label="Menü">☰</button><div id="cCount"></div></div><nav id="cNav" hidden><button data-menu="settingsOpen">⚙ Einstellungen <span class="version216">V2.4.99</span></button><button data-menu="switch">▣ Spielansicht wechseln</button><button data-menu="rosterOpen">♧ Tischbelegung</button><button data-menu="geberOpen">♩ Geberprofile</button><button data-menu="newgame">⊕ Neues Spiel</button><button data-menu="close">Schließen</button></nav><div class="cHeader"><div id="cAbsent"></div><div><h2 id="cStreet"></h2><small>GESAMTPOT</small><h2 id="cPot"></h2></div><div id="cRight"></div></div><div id="cInfo"></div><div id="cBefore"></div><div class="cRow"><button id="cNext">FLOP</button><button id="cAll">ALL-IN</button></div><div class="cBig"><button id="cMax"><span class="potLine217">POT</span><span class="potLine217">RAISE</span><strong id="cMaxValue" class="potLine217"></strong></button><div><button id="cNew">Neue Hand</button><button id="cUndo">↶<br>Rückgängig</button></div></div><div class="cInput" id="cInput"><button id="cPad" aria-label="Zahlenpad">▦</button></div><div class="cRow" id="cBottom"><button id="cCall">CALL</button><button id="cFold">FOLD</button></div><div id="cStatus" role="status"></div>`;
 $('gameView').before(root210);const mic210=$('mic'),cmd210=$('cmd'),micHome210=mic210.parentNode,cmdHome210=cmd210.parentNode;
 const css210=document.createElement('style');css210.textContent=`#compact210{background:#101210;color:#D0D6D2;padding:12px;border-radius:12px}#compact210[hidden],#cNav[hidden]{display:none!important}#compact210 button{color:#D0D6D2;background:#414541;border:0;border-radius:7px;min-height:44px;font-weight:bold}#compact210 h2{margin:0;color:#D0D6D2;font-size:1.55rem}#compact210 .cHead,#compact210 .cHeader{display:grid;grid-template-columns:1fr 2fr 1fr;gap:4px;text-align:center;align-items:start}#cMode,#cAbsent{text-align:left}#cMode{color:#509eff;font-weight:bold;font-size:1.3rem}#cCount,#cRight{text-align:right}#cCount{font-size:1.3rem;font-weight:bold}#cMenu{justify-self:center;min-height:32px!important;width:48px}#cNav{background:#292d29;padding:8px;border-radius:8px;margin:8px 0}#cNav button{display:block;width:100%;text-align:left;background:transparent;border-bottom:1px solid #444;border-radius:0;padding:16px 8px}#cNav button:last-child{text-align:center;border:1px solid #666;border-radius:24px;margin-top:8px}#cAbsent button{display:block;min-height:22px;background:transparent;padding:0;font-size:.75rem;font-weight:normal}#cRight{font-size:.8rem}#cInfo{border-block:1px solid #343834;margin:10px 0;padding:6px 0}#cInfo div{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:bold;padding:3px 0}.cRow,.cInput{display:flex;gap:6px;margin-top:8px}.cRow button{flex:1;min-width:0}.cBig{display:grid;grid-template-columns:2fr 1fr;gap:6px;height:108px;margin-top:8px}.cBig>div{display:grid;grid-template-rows:1fr 2fr;gap:4px}.cBig>div button{min-height:0!important;padding:2px}#cMax{background:#d77a16!important;font-size:1.15rem}#cMaxValue{font-size:1.6rem}#cNew{background:#91df78!important;color:#102710!important}#cNext{background:#ffd600!important;color:#111!important}#cAll,#cFold{background:#b52828!important}#cCall{background:#238536!important}#compact210 #mic{background:#2165bb;font-size:.72rem;flex:1}#compact210 #mic.on{background:#238536}#cInput #cmd{flex:7;min-width:0;width:0}#cPad{flex:1;min-width:0;padding:0}#cBefore button{min-height:32px;margin:2px;padding:4px 8px}#cStatus{font-size:.8rem;color:#ffb66c}body.compact210 #gameView,body.compact210 #controls,body.compact210 #controlsToggle{display:none!important}body.compact210 #settle:not([hidden]){display:block}#pad210{background:#252925;color:white;width:min(92vw,420px)}#pad210::backdrop{background:#000a}#pad210 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pad210 button{min-height:60px;font-size:1.6rem;background:#414541;color:white}#pad210 output{display:block;text-align:right;font-size:2rem;padding:12px}#pad210 #padOK{width:100%;background:#238536;margin-top:8px}`;document.head.append(css210);
 function setView210(v){compact210=v;localStorage.setItem('omahaView210',v?'compact':'classic');document.body.classList.toggle('compact210',v);root210.hidden=!v;if(v){($('cMenu')||$('cFold')).before(mic210);$('cInput').prepend(cmd210);}else{micHome210.prepend(mic210);cmdHome210.prepend(cmd210);}render();}
@@ -1288,7 +1293,7 @@ function startSession211(seat,rotate=false,bomb=false,ante=5,k=0,b=false,count=n
  if(dead){const p=s.p[0];p.status='fold';p.bet=p.total=0;p.action='Dead Button';if(bomb)s.base=list.length*ante;}
  render();return true;
 }
-restart210=function(k=0,b=false,bomb=false,a=5,rotate=false){return startSession211(null,rotate,bomb,a,k,b);};
+restart210=function(k=0,b=false,bomb=false,a=5,rotate=false){const prev=straddleTiming498;straddleTiming498=!bomb&&!rotate&&straddleReady491();try{return startSession211(null,rotate,bomb,a,k,b);}finally{straddleTiming498=prev;}};
 function ask211(key,fn){if(confirm211===key&&Date.now()-confirmTime211<5000){confirm211='';fn();}else{confirm211=key;confirmTime211=Date.now();render();setTimeout(()=>{if(confirm211===key&&Date.now()-confirmTime211>=4900){confirm211='';render();}},5100);}}
 new210=function(){if(!s)return startSession211(sessionList211()[0]?.seat);ask211('new',()=>startSession211(null,true));};
 $('cNew').onclick=new210;$('cUndo').onclick=()=>ask211('undo',()=>{if(pending210){s=clone(pending210.snapshot);pending210=null;render();}else undo();});
@@ -1359,7 +1364,7 @@ $('settle').addEventListener('click',e=>{const el=e.target.closest('#settleNew21
 document.addEventListener('click',e=>{if(armed212&&!armed212.el.contains(e.target))clear212();},true);
 
 
-// V2.4.97: fractional amounts and coalesced tap feedback.
+// V2.4.98: fractional amounts and coalesced tap feedback.
 const num213=num;num=function(t){const x=norm(t).replace(/\s+/g,' ').trim();if(/^(?:1\s*[/⁄]\s*2|½)$/.test(x))return .5;const m=x.match(/^(.+?)\s+1\s*[/⁄]\s*2$/)||x.match(/^(.+?)\s*½$/)||x.match(/^(.+?)\s+ein\s+halb$/);if(m){const v=num213(m[1].trim());if(v!==null&&Number.isInteger(v))return v+.5;}return num213(t);};
 let tap214=null,tapTimer214=null;
 function flushTap214(announce=true){clearTimeout(tapTimer214);const q=tap214;tap214=null;if(!announce||!q||s!==q.hand||s.end||s.wait||s.street!==q.street)return;if(q.count===1)audioBooked(q.player,q.type,q.target);audioNextPlayer();}
@@ -1380,14 +1385,14 @@ function popup216(title,items,cols,choose){let d=$('choice216');if(!d){d=documen
 function dealerPopup216(){const list=settings.tableNames?roster.filter(r=>r.active&&r.name).sort((a,b)=>a.seat-b.seat):Array.from({length:s?.p.length||6},(_,i)=>({seat:i+1,name:'Platz '+(i+1)}));if(list.length<3)return error('Mindestens drei Spieler erforderlich.');return popup216('Wer ist Button?',list.map(r=>({label:r.name,value:r.seat})),4,seat=>{restoreAbsent462();startSession211(seat);});}
 function bombPopup216(){return bombAsk230(a=>startSession211(null,!!s?.bomb,true,a));}
 
-// V2.4.97
+// V2.4.98
 const pinPad217=$('pinPad217');for(const key of ['1','2','3','4','5','6','7','8','9','C','0','⌫']){const b=document.createElement('button');b.type='button';b.textContent=key;b.onclick=()=>{const f=$('pinInput');if(key==='C')f.value='';else if(key==='⌫')f.value=f.value.slice(0,-1);else if(f.value.length<4)f.value+=key;$('pinError').textContent='';};pinPad217.append(b);}
 const num217=num;num=function(t){const x=norm(String(t)).replace(/\s+/g,' ').trim();let m=x.match(/^(.+?)\s+und\s+(?:fuenfzig|50)$/);if(m){const a=germanWhole(m[1]);if(a!==null)return a+.5;}m=x.match(/^(.+?)\s*(?:fuenfzig)$/);if(m){const a=germanWhole(m[1]);if(a!==null&&a>0&&a<100)return a+.5;}const whole=germanWhole(x);if(/hundert|tausend/.test(x)&&whole!==null)return whole;return num217(t);};
 const special217=special210;special210=function(raw){const t=norm(raw).replace(/[.!?]+$/,'');let m=t.match(/^platz\s+(\d+)[, ]+(.+?)[, ]+anmelden$/);if(m)return ['add211',m[2],Number(m[1])];m=t.match(/^(.+?)[, ]+anmelden(?:[, ]+platz\s+(\d+))?$/);if(m)return ['add211',m[1],m[2]?Number(m[2]):roster.find(r=>r.active&&!r.name&&!r.playerId)?.seat];return special217(raw);};
 function fitPot217(){const b=$('cMax');if(!b.clientWidth||!b.clientHeight||!b.querySelector('.potLine217'))return;const lines=[...b.querySelectorAll('.potLine217')];for(const line of lines){let lo=8,hi=Math.max(8,Math.floor(b.clientHeight/3));while(lo<hi){const mid=Math.ceil((lo+hi)/2);line.style.fontSize=mid+'px';if(line.scrollWidth<=line.clientWidth&&mid*1.04<=b.clientHeight/3)lo=mid;else hi=mid-1;}line.style.fontSize=lo+'px';}}
 const render217=render;render=function(){render217();requestAnimationFrame(fitPot217);};if(window.ResizeObserver)new ResizeObserver(fitPot217).observe($('cMax'));requestAnimationFrame(fitPot217);
 
-// V2.4.97: shared input lifecycle and setup announcements.
+// V2.4.98: shared input lifecycle and setup announcements.
 let inputDepth218=0;
 const command218=command;command=function(raw){inputDepth218++;$('cmd').value=String(raw);try{return command218(raw);}finally{inputDepth218--;}};
 const act218=act;act=function(type,v){const ok=act218(type,v);if(ok&&!inputDepth218)$('cmd').value='';return ok;};
@@ -1407,7 +1412,7 @@ const strict218=strictAccept;strictAccept=function(raw){if(dialogStep?.step==='c
 const guided218=guided;guided=function(t){if(dialogStep?.step!=='choice218')return guided218(t);if(t==='abbrechen'){$('choice216').close();return;}const x=choiceValue218(t);if(!x)return promptSpeech('Bitte Auswahl wiederholen.');$('choice216').close();choice218.done(x.value);};
 
 
-// V2.4.97: debounce winner selection, cash NLH rule switch.
+// V2.4.98: debounce winner selection, cash NLH rule switch.
 let timer220=0, variant220='PLO';
 function cancelWinner220(){clearTimeout(timer220);winnerPending220=null;}
 const toggle220=winner218;
@@ -1422,8 +1427,8 @@ toggleWinner=function(i,tag,id){
  const next=$('pageNext211');if(next)next.disabled=false;
 };
 function finishWinner220(){const q=winnerPending220;cancelWinner220();if(!q||s!==q.hand||!s.end)return;
- if(q.deal){if(dialogStep?.deal448===q.i&&s.dealWins211?.[q.i]?.length){dialogStep=null;stopDialogMic();$('speechPrompt').hidden=true;}render();return;}
- const ids=selected(q.i,q.tag);if(ids.length){if(dialogStep?.step==='winner210'&&dialogStep.i===q.i&&dialogStep.tag===q.tag){dialogStep=null;stopDialogMic();$('speechPrompt').hidden=true;}paid210.add(q.key);}render();
+ if(q.deal){if(dialogStep?.deal448===q.i&&s.dealWins211?.[q.i]?.length){dialogStep=null;stopDialogMic();$('speechPrompt').hidden=true;}render();resumeRecognition();return;}
+ const ids=selected(q.i,q.tag);if(ids.length){if(dialogStep?.step==='winner210'&&dialogStep.i===q.i&&dialogStep.tag===q.tag){dialogStep=null;stopDialogMic();$('speechPrompt').hidden=true;}paid210.add(q.key);}render();resumeRecognition();
 }
 $('settle').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.db211!==undefined){const i=Number(b.dataset.db211),key='deal'+i;if(winnerPending220&&winnerPending220.key!==key)finishWinner220();winnerPending220={hand:s,key,i,deal:true};clearTimeout(timer220);timer220=setTimeout(finishWinner220,2000);}else if(b.id==='pageNext211'&&winnerPending220){cancelWinner220();}else if(['settleNew211','settleGame211','settleNew','settleNext'].includes(b.id)||b.dataset.deal211)cancelWinner220();},true);
 const render220=render;render=function(){if(winnerPending220&&winnerPending220.hand!==s)cancelWinner220();render220();if(winnerPending220){const next=$('pageNext211');if(next)next.disabled=false;}if(s?.nlh220&&!s.bomb){$('cMode').textContent='NLH';const lines=$('cMax').querySelectorAll('.potLine217');if(lines.length>=3){lines[0].textContent='BET';lines[1].textContent='RAISE';lines[2].textContent=fmt(s.high||0);} $('max').textContent='–';$('max').previousElementSibling.textContent='NO LIMIT';const m=$('showMax');if(m)m.hidden=true;}else{const lines=$('cMax').querySelectorAll('.potLine217');if(lines.length>=3){lines[0].textContent='POT';lines[1].textContent='RAISE';}$('max').previousElementSibling.textContent='POT (MAX. BET)';}};
@@ -1431,8 +1436,8 @@ const start220=startCore;startCore=function(...args){cancelWinner220();const ok=
 const dealer220=dealerPopup216;dealerPopup216=function(){popup216('Spielmodus?', [{label:'PLO',value:'PLO'}],2,v=>{variant220=v;dealer220();});};
 const clickMax220=$('cMax').onclick;$('cMax').onclick=function(){if(s?.nlh220&&!s.bomb){if(!pending210)$('cPad').click();return;}return clickMax220.call(this);};
 const command220=command;command=function(raw){if(winnerPending220&&dialogStep?.step==='winner210'){const ids=winnerIds210(raw);if(ids){const q=winnerPending220;if(!q.deal&&q.i===dialogStep.i&&q.tag===dialogStep.tag){save();s.winners[q.key]=[...new Set([...selected(q.i,q.tag),...ids])];clearTimeout(timer220);timer220=setTimeout(finishWinner220,2000);render();return;}}}return command220(raw);};
-// V2.4.97: input routing, explicit showdown and configurable speech.
-const defaults221={pause:150,voiceConfirm:{new:false,game:false,undo:false},showVoice:true,showButton:true,groups:[]};
+// V2.4.98: input routing, explicit showdown and configurable speech.
+const defaults221={pause:0,voiceConfirm:{new:false,game:false,undo:false},showVoice:true,showButton:true,groups:[]};
 function cfg221(){try{return {...defaults221,...JSON.parse(profileRead('audio221')||'{}')}}catch{return {...defaults221}}}
 let source221='button',confirm221Voice=null,explicit221=false,setup221=false;
 const finish221=finish;finish=function(){const c=cfg221();if(!explicit221&&alive().length>1&&(compact210||(source221==='voice'?c.showVoice:c.showButton))){const first=!s.showdown221;s.showdown221=true;s.turn=null;s.wait=false;render();if(first)speak(dealAllowed211()?"Runde beendet, Deal möglich.":"Runde beendet.",true);return;}delete s.showdown221;finish221();};
@@ -1513,7 +1518,7 @@ const b230=(parent,label,fn,cls='')=>button224(parent,label,fn,cls);
 function page230(title){screen230=title;home230.hidden=false;document.body.classList.add('homeActive230');home230.replaceChildren();node224('h1',home230,title);return home230;}
 function leave230(){home230.hidden=true;document.body.classList.remove('homeActive230');view230=true;setView210(true);if(settings.micMode==='continuous'){unlock();mic=true;micUI();resumeRecognition();}}
 function back230(fn=dashboard230){b230(home230,'Zurück',fn,'gray230');}
-function dashboard230(){if(settings.micMode!=='continuous')cancelMic();const r=page230('Home Game');const row=node224('div',r,undefined,'eveningHome463');const resume=b230(row,'ABEND FORTSETZEN',resumeEvening463,'big230');resume.disabled=!s&&!loadLocal('omahaSession230',null)?.s;b230(row,'NEUER ABEND',newEvening463,'big230 plo242');b230(r,'⚙ Einstellungen',()=> $('settingsOpen').click(),'gray230');b230(r,'⚡ Schnelleinstellungen',()=>quickMenu230(true),'gray230');node224('small',r,'Home Game · V2.4.97');}
+function dashboard230(){if(settings.micMode!=='continuous')cancelMic();const r=page230('Home Game');const row=node224('div',r,undefined,'eveningHome463');const resume=b230(row,'ABEND FORTSETZEN',resumeEvening463,'big230');resume.disabled=!s&&!loadLocal('omahaSession230',null)?.s;b230(row,'NEUER ABEND',newEvening463,'big230 plo242');b230(r,'⚙ Einstellungen',()=> $('settingsOpen').click(),'gray230');b230(r,'⚡ Schnelleinstellungen',()=>quickMenu230(true),'gray230');node224('small',r,'Home Game · V2.4.99');}
 function cash230(){const r=page230('CashGame');for(const m of ['PLO','Bomb-Pot'])b230(r,m,()=>{mode230=m;view230=true;startPage230()},'big230 '+(m==='PLO'?'plo242':'bomb242'));back230();}
 function tournament230(){const r=page230('Turnier');for(const m of ['PLO','Turnier fortsetzen'])b230(r,m,()=>alert('Turnierverwaltung ist noch nicht verfügbar.'),'blue230 big230');back230();}
 function design230(){const r=page230('Design Ansicht'),row=node224('div',r,undefined,'pair230');for(const [v,l] of [[false,'Voll'],[true,'Kompakt']])b230(row,l,()=>{view230=v;startPage230()},'big230');back230(cash230);}
@@ -1678,7 +1683,7 @@ fitPot217=fitPot233=fitPot234;requestAnimationFrame(fitPot234);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('button'))e.preventDefault()},true);document.addEventListener('selectstart',e=>{if(e.target.closest('button'))e.preventDefault()},true);
 </script>
 <script>
-// V2.4.97: Poker-Zahlen. Nur Einsatzkontext; keine Veränderung von Plätzen,
+// V2.4.98: Poker-Zahlen. Nur Einsatzkontext; keine Veränderung von Plätzen,
 // Spielerzahlen, Straddles oder ausdrücklich gesprochenen Hunderterzahlen.
 let pokerNumberPending235=null;
 const pokerNumberSetting235='omahaPokerNumbers235';
@@ -1772,7 +1777,7 @@ command=function(raw){
 #numberTraining236 .numberTools236 button{flex:1}
 </style>
 <script>
-/* V2.4.97: Separate Zahlenschule; niemals Spielaktionen durch Trainingsaufnahme. */
+/* V2.4.98: Separate Zahlenschule; niemals Spielaktionen durch Trainingsaufnahme. */
 const numberKey236='omahaNumberTraining236';
 let numberLearned236={};
 try{const x=JSON.parse(localStorage.getItem(numberKey236)||'{}');if(x&&typeof x==='object'&&!Array.isArray(x))numberLearned236=x;}catch{}
@@ -1841,7 +1846,7 @@ num=function(t){
 };
 </script>
 <script>
-/* V2.4.97 – Poker-Zahlen aus Chrome-Transkripten, nur während Sprachaktionen. */
+/* V2.4.98 – Poker-Zahlen aus Chrome-Transkripten, nur während Sprachaktionen. */
 let pokerSpeech237=false;
 const pokerNumBase237=num;
 function pokerAllowed237(n){
@@ -1907,7 +1912,7 @@ quickFinish=function(raw){
 #voiceCatalog239 .vcFooter button{flex:1}
 </style>
 <script>
-/* V2.4.97 – unified voice vocabulary, informational Q&A and guarded navigation. */
+/* V2.4.98 – unified voice vocabulary, informational Q&A and guarded navigation. */
 const vc239Key='omahaVoiceCatalog239',vc239QuestionsKey='omahaVoiceQuestions239';
 let vc239Data=loadLocal(vc239Key,{}),vc239Questions=loadLocal(vc239QuestionsKey,[]),vc239Rec=null,vc239Recording=null;
 const vc239Defs=[
@@ -2011,7 +2016,7 @@ function vc239Run(raw){const m=vc239Match(raw);if(!m)return false;
  const map={check:'check',call:'call',fold:'fold',bet:'bet',raise:'raise',pot:'pot',allin:'all-in',new:'neue hand',next:'naechste hand',undo:'rueckgaengig',flop:'flop',turn:'turn',river:'river',showdown:'showdown',status:'status',repeat:'wiederholung',moment:'moment'};
  if(map[id]){vc239InternalCommand(map[id]);return true;}return false;
 }
-// V2.4.97: unified command routing for setup and game actions.
+// V2.4.98: unified command routing for setup and game actions.
 let choiceState240=null,ante240=5;
 function choice240(title,items,cols,fn,kind){choiceState240={items,kind};const ok=popup216(title,items,kind==='mode'?2:cols,v=>{choiceState240=null;fn(v);});if(kind==='mode'){$('choice216').classList.add('mode487');$('choice216').querySelectorAll('.choiceGrid216 button').forEach((b,i)=>b.textContent=['OMAHA','BOMB-POT'][i]);}return ok;}
 function modePopup240(fresh=false){if(fresh&&s)return modeDealer463();if(!s){max230=Math.max(3,roster.filter(x=>x.active).length||8);seatDraft230=roster.map(x=>x.playerId||'');return drawTable230();}return choice240('Modus',[{label:'Omaha',value:'PLO'},{label:'BombPot',value:'Bomb-Pot'}],2,m=>{mode230=m;const go=a=>{ante240=a;variant220='PLO';view230=true;setView210(true);startSession211(s.dealerSeat211||seat210(s.p[0]),false,m==='Bomb-Pot',a);};if(m==='Bomb-Pot')bombAsk230(go);else go(5);},'mode');}
@@ -2139,7 +2144,7 @@ class VoskRecognition416{
 }
 (()=>{const root=document.createElement('section');root.innerHTML=`<h3>Spracherkennung (Test)</h3><select id="engine416"><option value="chrome">Google / Chrome</option><option value="vosk">Vosk – lokal (Deutsch)</option></select><button type="button" id="load416">Sprachmodell laden (ca. 46 MB)</button><button type="button" id="test416">Vosk Sprache testen</button><p id="voskStatus416">Noch nicht geladen.</p>`;$('source412').before(root);const engine=$('engine416');engine.value=localStorage.getItem('omahaEngine416')||'chrome';engine.onchange=()=>{cancelMic();stopDialogMic();localStorage.setItem('omahaEngine416',engine.value);$('voskStatus416').textContent='Engine gespeichert. Mikrofon im Spiel erneut aktivieren.';};$('load416').onclick=async()=>{const b=$('load416');b.disabled=true;$('voskStatus416').textContent='Modell wird geladen …';try{await loadVosk416();$('voskStatus416').textContent='Modell bereit.';}catch(e){$('voskStatus416').textContent=e.message;}finally{b.disabled=false;}};let test=null;$('test416').onclick=()=>{if(test){test.abort();return;}cancelMic();stopDialogMic();test=new VoskRecognition416();test.continuous=true;test.onresult=e=>{$('voskStatus416').textContent='Erkannt: '+e.results[0][0].transcript+' · '+(test?.stream?.getAudioTracks()[0].label||'');};test.onend=()=>{test=null;$('test416').textContent='Vosk Sprache testen';};$('test416').textContent='Test beenden';test.start();};new MutationObserver(()=>{if(!audioGameDialog.open)test?.abort();}).observe(audioGameDialog,{attributes:true,attributeFilter:['open']});})();
 
-// V2.4.97: All-in keypad and voice-only standby.
+// V2.4.98: All-in keypad and voice-only standby.
 let standby428=false, priorMode428=null, priorMic428=false, padAll428=false;
 const standbyScreen428=document.createElement('div');standbyScreen428.id='standby428';standbyScreen428.hidden=true;standbyScreen428.innerHTML='<div style="text-align:center">PAUSE<div style="font-size:14px;margin-top:16px;letter-spacing:0">Pause Ende</div></div>';document.body.append(standbyScreen428);
 function payoutReady428(){if(!s?.end||s.wait||dialogStep||question||training||!compact210)return false;const out=pots().out;if(page211!==out.length)return false;const r=finalShares414(out,dealAllowed211()?s.deal211:0);return r.open<=1e-8&&Object.keys(r.pay).length>0;}
@@ -2171,12 +2176,12 @@ document.addEventListener('fullscreenchange',paintFull431);paintFull431();
 
 // Globale Spielwechsel haben Vorrang vor offenen Spielabfragen.
 function restartCommand435(raw){const t=norm(String(raw)).replace(/[.!?]+$/,'').trim();return t==='neue hand'?['new',null,null]:t==='neues spiel'?['game']:null;}
-function restart435(q){if(standby428)return wake428(q[0]==='new'?'neue hand':'neues spiel');const keep=mic||quickPending?.wasMic;cancelWinner220();stopDialogMic();quickPending=null;potOffer=null;confirm221Voice=null;dialogStep=null;question=null;choiceState240=null;choice218=null;resetPad428();for(const id of ['choice216','amountDialog','absentDialog']){const d=$(id);if(d?.open)d.close();}pendingStart=null;$('speechPrompt').hidden=true;$('amountError').textContent='';if(keep&&settings.micMode!=='ptt'){mic=true;micUI();}run240(q);resumeRecognition();}
+function restart435(q){if(q[0]==='new'&&s?.end&&!canNew481()){error('Bitte zuerst alle Pots abrechnen.');if(!speaking&&dialogStep)retryDialogMic();return false;}if(standby428)return wake428(q[0]==='new'?'neue hand':'neues spiel');const keep=mic||quickPending?.wasMic;cancelWinner220();stopDialogMic();quickPending=null;potOffer=null;confirm221Voice=null;dialogStep=null;question=null;choiceState240=null;choice218=null;resetPad428();for(const id of ['choice216','amountDialog','absentDialog']){const d=$(id);if(d?.open)d.close();}pendingStart=null;$('speechPrompt').hidden=true;$('amountError').textContent='';if(keep&&settings.micMode!=='ptt'){mic=true;micUI();}run240(q);resumeRecognition();}
 const strict435=strictAccept;strictAccept=function(raw){if(blocked441(raw))return false;if(!training&&restartCommand435(raw))return true;return strict435(raw);};
 const exec435=executeVoice;executeVoice=function(raw){if(blocked441(raw))return;raw=canonical441(raw);const q=!training&&restartCommand435(raw);if(q)return restart435(q);return exec435(raw);};
 const cmd435=command;command=function(raw){const q=!training&&restartCommand435(raw);if(q)return restart435(q);return cmd435(raw);};
 
-// V2.4.97: classify replaceable game feedback, preserve questions and payouts.
+// V2.4.98: classify replaceable game feedback, preserve questions and payouts.
 function gameSpeech436(fn){return function(...args){const prior=speechKind436;speechKind436=true;try{return fn.apply(this,args);}finally{speechKind436=prior;}};}
 audioBooked=gameSpeech436(audioBooked);audioNextPlayer=gameSpeech436(audioNextPlayer);
 // Migrate the previous default delays once; retain other customized values.
@@ -2184,7 +2189,7 @@ audioBooked=gameSpeech436(audioBooked);audioNextPlayer=gameSpeech436(audioNextPl
 
 function instantWord440(raw){if(['strudel [betrag]','mit [betrag]','von','vom'].includes(word441(raw)))return word441(raw);const t=vc239Norm(raw),words=phraseGroupsLive415().flatMap(g=>g[1]).sort((a,b)=>b.length-a.length);if(words.includes(t))return t;const q=route241(raw);if(!q)return null;const prefix=words.find(w=>t.startsWith(w+' ')||t.startsWith(w+','));if(prefix&&['raise','allamount','new','position','str','multi','catalog','attendance245'].includes(q[0]))return prefix;if(phraseRoute415(raw)){const hits=words.filter(w=>phraseFlags415[w]&&(' '+t+' ').includes(' '+w+' '));return hits[0]||null;}return null;}
 function instantShort438(raw){if(settings.instant438===false||training||standby428||dialogStep||question||quickPending||choiceState240||!s||!home230.hidden||document.querySelector('dialog[open]'))return false;const t=vc239Norm(raw);if(blocked441(raw)||!instantOn440(t)||!phraseGroupsLive415().some(g=>g[1].includes(t)))return false;if(s.end||s.wait||s.showdown221||!actor())return false;const q=route241(raw);return !!q&&['action','all','max','status'].includes(q[0]);}
-function instantFinal438(raw){if(settings.instant438===false||training||quickPending||blocked441(raw))return false;const w=instantWord440(raw);return !!w&&instantOn440(w)&&strictAccept(raw);}
+function instantFinal438(raw){if(settings.instant438===false||training||quickPending||blocked441(raw))return false;const st498=straddleMatch494(raw);if(st498&&straddleReady491()&&instantOn440(st498.key))return true;const w=instantWord440(raw);return !!w&&instantOn440(w)&&strictAccept(raw);}
 </script><style>.payNav412{display:grid!important;grid-template-columns:1fr 3fr 1fr;gap:8px;align-items:center;margin:12px 0}.payNav412 button{min-width:0!important;width:100%!important;background:#25372F!important;color:#E3E9E5!important;border:1px solid #46584E!important;font-size:24px!important}.payNav412 #pageNext211{background:#405B70!important}.payNav412 button:disabled{opacity:.35}.payNav412 span{text-align:center}#source412{margin:10px 0;padding:10px}#source412 select{width:100%}</style><style>#phraseMenu415 details{background:#19251F;padding:8px;margin:6px 0;border-radius:8px}#phraseMenu415 details summary{background:#354C40;padding:8px;border-radius:5px;color:#E3E9E5;font-weight:700}#phraseMenu415 .phraseRow415{display:grid!important;grid-template-columns:minmax(0,1fr) 52px 52px 30px!important;align-items:center;gap:6px;padding:4px 0;width:100%;box-sizing:border-box}#phraseMenu415 .phraseRow415 span{margin:0!important;min-width:0;overflow-wrap:normal;word-break:normal;font-size:15px}#phraseMenu415 .phraseHeader440 span{font-size:12px;text-align:center}#phraseMenu415 .phraseHeader440 span:first-child{text-align:left}#phraseMenu415 .phraseSwitch440{width:100%!important;min-width:0!important;min-height:32px!important;height:32px!important;padding:2px!important;margin:0!important;font-size:14px!important;background:#354C40!important;color:#E3E9E5!important;border:0!important;border-radius:6px}#phraseMenu415 .phraseSwitch440.on440{background:#287D39!important}#phraseBulk415{display:grid!important;grid-template-columns:1fr 1fr;gap:5px}#phraseBulk415 button{min-width:0!important;font-size:12px!important;padding:5px!important}</style><style>#compact210 #cStreet{color:#FFFFFF!important}#compact210 #foot223 button{height:26px!important;min-height:26px!important}#compact210 #foot223 #mic{width:26px!important;height:26px!important;min-height:26px!important;font-size:0!important}#compact210 #foot223 #mic::after{width:18px;height:18px}#compact210 #actions223{margin-top:6px!important}#compact210 #pot230:not(.folded230):not(.hide223):not(.empty223),#compact210 #cInfo:not(.folded230):not(.hide223):not(.empty223){flex:1 0 145px!important;min-height:145px!important;height:auto!important;max-height:none!important;box-sizing:border-box}#compact210 #pot230 #cMax{height:100%!important;min-height:0!important;flex:1!important}#compact210 #pot230:not(.folded230):not(.hide223):not(.empty223){display:flex!important}@keyframes micPulse420{50%{filter:brightness(1.3)}}@media(prefers-reduced-motion:reduce){#compact210 #mic.on{animation:none!important}}</style><style id="potGap437">#compact210 #pot230 #cMax:not(.nlh230){row-gap:34px!important}</style><style>#phraseMenu415 .phraseDelete441{min-width:0!important;width:30px!important;padding:0!important;background:#403435!important;color:#C47777!important;height:32px!important;min-height:32px!important}#phraseMenu415 .phraseAdd441{width:100%;margin-top:5px;background:#354C40!important}</style><style>#vocabPanel441 #phraseMenu415>summary,#vocabPanel441 #phraseRows415>details>summary{display:block;cursor:pointer;background:#354C40;color:#E3E9E5;border-radius:8px;padding:12px 8px;font-weight:700;font-size:16px;list-style:none}#vocabPanel441 summary::after{content:" ▾"}#vocabPanel441 details[open]>summary::after{content:" ▴"}#vocabPanel441 #phraseRows415>details{margin-top:8px}#vocabPanel441 #phraseBulk415{margin-top:8px}</style><script>// Offene All-ins: Aktionen in Sitzreihenfolge erfassen, Beträge geordnet buchen.
 let potOpen455=new Set(),potHand455=null;
 function potSummary447(out){if(potHand455!==s){potHand455=s;potOpen455.clear();}const total=out.reduce((n,p)=>n+p.v,0),all={};for(const p of out)for(const [id,v] of Object.entries(p.stakes||{}))all[id]=(all[id]||0)+v;const rows=[{name:'GESAMT',v:total,stakes:all},...out.map((p,i)=>({...p,name:i?'SIDE-POT '+i:'MAIN-POT'}))];return '<div class="potSummary447">'+rows.map((p,i)=>'<details data-pot455="'+i+'" '+(potOpen455.has(i)?'open':'')+'><summary><b>'+p.name+'</b><strong>'+fmt(p.v)+'</strong></summary><div class="stakes447">'+sortStakes459(s.p,p.stakes,i===0).map(x=>'<div><b class="'+(x.status==='allin'?'allName459':i!==0&&x.status==='fold'?'foldName459':'liveName459')+'">'+esc(playerLabel(x.id))+'</b><span>'+fmt(p.stakes[x.id]||0)+'</span></div>').join('')+'</div></details>').join('')+'</div>';}
@@ -2224,10 +2229,10 @@ function stop450(){clearTimeout(retry450);retry450=null;const r=rec450;rec450=nu
 function sync450(){if(pad450.open){stop450();return;}if(!waiting450()){stop450();failures450490=0;network450490=0;if(prior450!==null){mic=prior450;prior450=null;micUI();resumeRecognition();}return;}if(prior450===null)prior450=mic;pauseMainMic();stopDialogMic();clearTimeout(tapTimer);clearTimeout(timer);clearTimeout(pttRetry);tapDeadline=0;mic=true;micUI();if(speaking||document.hidden||rec450||retry450)return;if(Date.now()<micRelease490){retry450=setTimeout(()=>{retry450=null;sync450();},Math.max(1,micRelease490-Date.now()));return;}const R=recognizer416();if(!R)return;const r=new R();rec450=r;r.lang=recognitionLang();r.continuous=false;r.interimResults=false;let error490=false,started490=false;r.onstart=()=>{if(rec450===r){started490=true;failures450490=0;}};const retry=(delay)=>{if(rec450!==r)return;rec450=null;retry450=setTimeout(()=>{retry450=null;sync450();},delay);};r.onend=()=>retry(error490?retryDelay490(network450490,true):retryDelay490(started490?0:++failures450490));r.onerror=e=>{if(['not-allowed','service-not-allowed'].includes(e.error)){stop450();$('status').textContent='Mikrofon nicht erlaubt – ALL-IN-Feld antippen.';}else if(['network','audio-capture'].includes(e.error)){error490=true;network450490++;} };r.onresult=e=>{if(rec450!==r||pad450.open||speaking||!waiting450())return;const raw=e.results[e.resultIndex||0][0].transcript;network450490=0;stop450();if(restartCommand435(raw)||undoWord452(raw))voiceCommand(raw);else {const amount=allinPrefix461(raw);if(amount!==null)amount443(amount);}sync450();};try{r.start()}catch{retry(retryDelay490(++failures450490));}}
 const resume450=resumeRecognition;resumeRecognition=function(){if(pad450.open||waiting450()||prior450!==null)return sync450();return resume450();};
 const start450=startMic;startMic=function(){if(pad450.open||waiting450())return sync450();return start450();};
-const ask450=ask443;ask443=function(){stop450();ask450();setTimeout(sync450,100);};
+const ask450=ask443;ask443=function(){stop450();ask450();setTimeout(sync450,0);};
 function open450(q,e,i){if(live443()!==q)return;stop450();pauseMainMic();stopDialogMic();speechQueue=speechQueue.filter(x=>!/^All-in, bitte Betrag mit Auf nennen/i.test(x.text));if(activeSpeech436&&/^All-in, bitte Betrag mit Auf nennen/i.test(activeSpeech436.text))cancelSpeech436?.();target450={q,e};value450=e.amount==null?'':String(e.amount).replace('.',',');pad450.innerHTML='<h2>ALL-IN '+(i+1)+' · '+esc(playerLabel(e.id))+'</h2><output id="val450"></output><div id="keys450">'+['7','8','9','4','5','6','1','2','3',',','0','⌫'].map(k=>'<button type="button" data-k="'+k+'">'+k+'</button>').join('')+'</div><p id="err450"></p><button id="ok450">BESTÄTIGEN</button><button id="cancel450">ABBRECHEN</button>'; $('val450').textContent=value450||'0';pad450.showModal();}
 pad450.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.k){const k=b.dataset.k;if(k==='⌫')value450=value450.slice(0,-1);else if(k!==','||!value450.includes(','))value450+=k;$('val450').textContent=value450||'0';return;}if(b.id==='cancel450'){pad450.close();return;}if(b.id==='ok450'){const t=target450,n=Number(value450.replace(',','.'));if(!t||live443()!==t.q){pad450.close();return;}if(!value450||!valid(n)||n<=s.p.find(p=>p.id===t.e.id).bet){$('err450').textContent='Bitte gültigen Betrag eingeben.';return;}pad450.close();target450=null;amount443(String(n).replace('.',','),t.e);sync450();}});
-pad450.addEventListener('close',()=>{target450=null;setTimeout(()=>{if(waiting450())sync450();else resumeRecognition();},100);});
+pad450.addEventListener('close',()=>{target450=null;setTimeout(()=>{if(waiting450())sync450();else resumeRecognition();},0);});
 const render450=render;render=function(){render450();if(pad450.open&&target450?.q!==live443())pad450.close();if(waiting450()||prior450!==null)setTimeout(sync450,0);};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop450();else if(waiting450())sync450();});
 
@@ -2260,12 +2265,14 @@ const strict457=strictAccept;strictAccept=function(raw){return anteIndex457(raw)
 const cmd457=command;command=function(raw){const i=anteIndex457(raw);if(i>=0)return run240(['choice',i]);return cmd457(raw);};
 
 let roundContext458=false;
-const bell458={on:true,volume:65,before:100,after:250,kind:0,duration:450,...loadLocal('omahaBell458',{})};
+const bell458={on:true,volume:65,before:0,after:0,kind:0,duration:450,...loadLocal('omahaBell458',{})};
 function willStreet458(){return !!s&&s.street<3&&alive().length>1&&active().length>1;}
 function dong458(){if(!bell458.on)return;unlock();if(!audio||audio.state!=='running')return;const t=Math.max(audio.currentTime,soundEnd),d=bell458.duration/1000,kind=bell458.kind;const spec=tones459[kind]||tones459[0];function note(f,at,len){spec.r.forEach((r,j)=>{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f*r;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(Math.max(.00011,.075*bell458.volume/100/(j+1)**1.5),at+Math.min(.008,len/4));g.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(g);g.connect(audio.destination);o.start(at);o.stop(at+len);});}if(kind===5){note(spec.f,t,d/2);note(spec.f*.75,t+d/2,d/2);}else if(kind===7){[1,1.25,1.5].forEach((r,i)=>note(spec.f*r,t+i*d/3,d/3));}else note(spec.f,t,d);soundEnd=t+d+bell458.before/1000;}
 function streetAudio458(announce){dong458();if(!settings.voice&&!settings.audioStreet&&!settings.audioStreetPlayer&&!cfg221().groups.some(g=>g.event==='round'))return;speak(streets[s.street],true,settings.speechRate,0);roundContext458=true;try{if(!event221('round')){const p=actor();if(settings.audioStreetPlayer&&p)speak(checkOption427(p)?'Option für '+audioName(p):audioName(p)+' ist dran',true,settings.speechRate,bell458.after);else if(announce&&!settings.audioStreet){const a=alive().filter(p=>p.status==='allin').length;speak(alive().length+' Spieler'+(a?', davon '+a+' All-in':''),true,settings.speechRate,bell458.after);}}}finally{roundContext458=false;}}
-try{if(!localStorage.getItem('omahaTiming458')){for(const k of ['commandDelay','answerDelay','postSpeechDelay','multiTapDelay'])settings[k]=0;saveProfileSettings();profileWrite('audio221',JSON.stringify({...cfg221(),pause:150}));localStorage.setItem('omahaTiming458','1');}}catch{}
+try{if(!localStorage.getItem('omahaTiming458')){for(const k of ['commandDelay','answerDelay','postSpeechDelay','multiTapDelay'])settings[k]=0;saveProfileSettings();profileWrite('audio221',JSON.stringify({...cfg221(),pause:0}));localStorage.setItem('omahaTiming458','1');}}catch{}
 try{if(!localStorage.getItem('omahaTiming493')){for(const k of ['commandDelay','answerDelay','postSpeechDelay','multiTapDelay'])settings[k]=0;saveProfileSettings();localStorage.setItem('omahaTiming493','1');}}catch{}
+// V2.4.99: reset the three requested adjustable pauses once; keep the controls and all other settings.
+try{if(!localStorage.getItem('omahaTiming499')){profileWrite('audio221',JSON.stringify({...cfg221(),pause:0}));bell458.before=0;bell458.after=0;saveLocal('omahaBell458',bell458);localStorage.setItem('omahaTiming499','1');}}catch{}
 const paint458=paint221;paint221=function(){paint458();const sec=node224('section',panel221,undefined,'card224');node224('h3',sec,'Setzrundenwechsel – Glockenton');const save=()=>saveLocal('omahaBell458',bell458);toggle224(sec,'Glockenton',()=>bell458.on,v=>{bell458.on=v;save();});for(const [k,l,max,step] of [['volume','Lautstärke (%)',100,5],['duration','Tondauer (ms)',1000,50],['before','Pause nach Glockenton (ms)',1000,50],['after','Pause nach Flop / Turn / River (ms)',2000,50]]){const label=node224('label',sec,l+': '+bell458[k]);const r=node224('input',sec);r.type='range';r.min=k==='duration'?100:0;r.max=max;r.step=step;r.value=bell458[k];r.oninput=()=>{bell458[k]=+r.value;label.textContent=l+': '+r.value;save();};}const sel=node224('select',sec);tones459.forEach((t,i)=>sel.add(new Option(t.name,String(i))));sel.value=String(bell458.kind);sel.onchange=()=>{bell458.kind=+sel.value;bell458.duration=tones459[bell458.kind].d;save();paint221();};const b=node224('button',sec,'Glockenton testen');b.type='button';b.onclick=()=>dong458();};
 
 const tones459=[{name:'Tiefe Glocke',f:330,d:450,r:[1,2,2.5,4]},{name:'Kirchenglocke',f:196,d:650,r:[1,2,2.5,4]},{name:'Tischglocke',f:880,d:300,r:[1,2,2.5,4]},{name:'Gong',f:130,d:600,r:[1,1.42,2.13]},{name:'Klangschale',f:440,d:550,r:[1,2.01,3.02]},{name:'Doppelklang',f:523,d:450,r:[1,2,2.5,4]},{name:'Marimba',f:392,d:250,r:[1,4]},{name:'Casino',f:660,d:350,r:[1,2,2.5,4]}];
@@ -2283,7 +2290,7 @@ const error459=error;error=function(t){return withRate459(rates459.error,()=>err
 const prompt459=promptSpeech;promptSpeech=function(t){return withRate459(/Wer hat|Board/.test(t)?rates459.winner:/Betrag|All-in/i.test(t)?rates459.allin:rates459.error,()=>prompt459(t));};
 const run459=run240;run240=function(q){return withRate459(q[0]==='status'?rates459.status:['new','game','mode','position','str'].includes(q[0])?rates459.setup:rateContext459,()=>run459(q));};
 let undoTimer459=null;function cancelUndo459(){clearTimeout(undoTimer459);undoTimer459=null;}
-announceUndo452=function(id){cancelUndo459();const hand=s,street=s?.street;undoTimer459=setTimeout(()=>{undoTimer459=null;if(s!==hand||s?.street!==street||s.end||s.wait||s.showdown221||!id)return;const old=s.turn;s.turn=id;try{audioNextPlayer();}finally{s.turn=old;}},200);};
+announceUndo452=function(id){cancelUndo459();const hand=s,street=s?.street;undoTimer459=setTimeout(()=>{undoTimer459=null;if(s!==hand||s?.street!==street||s.end||s.wait||s.showdown221||!id)return;const old=s.turn;s.turn=id;try{audioNextPlayer();}finally{s.turn=old;}},0);};
 const undo459=undo;undo=function(){dropSpeech436();return undo459();};
 const act459=act;act=function(...a){cancelUndo459();return act459(...a);};
 function undoCount459(raw){const m=norm(String(raw)).match(/^(\d+|ein|zwei|drei|vier|fuenf|sechs|sieben|acht|neun)\s*(?:x|mal)\s*(?:zurueck|rueckgaengig)$/);if(!m)return 0;const n=/^\d+$/.test(m[1])?+m[1]:germanWhole(m[1]);return Number.isInteger(n)&&n>=1&&n<=99?n:0;}
@@ -2355,7 +2362,7 @@ const command485=command;command=function(raw){if(standbyRoute428(raw))return;re
 const execute485=executeVoice;executeVoice=function(raw){if(standbyRoute428(raw))return;return execute485(raw);};
 </script><style>#offline486{position:fixed;top:0;left:0;right:0;z-index:9999;background:#403435;color:#fff;text-align:center;font-size:12px;padding:3px;pointer-events:none}#offline486[hidden]{display:none}#pwa486{background:#101513;color:#D0D6D2;border:1px solid #65796C;border-radius:16px;max-width:90vw}#pwa486 button{background:#354C40;color:#fff;padding:12px;border-radius:8px}#pwa486 button[hidden]{display:none}</style><script>
 (()=>{
-const version='2.4.97'; let registration, installEvent, applying=false;
+const version='2.4.99'; let registration, installEvent, applying=false;
 const supported='serviceWorker' in navigator && window.isSecureContext;
 const panel=document.createElement('dialog');panel.id='pwa486';panel.innerHTML='<h2>App aktualisieren</h2><p id="pwaStatus486"></p><button id="pwaApply486" hidden>JETZT AKTUALISIEREN</button> <button id="pwaLater486">SPÄTER</button>';document.body.append(panel);
 const status=panel.querySelector('#pwaStatus486'), apply=panel.querySelector('#pwaApply486');
