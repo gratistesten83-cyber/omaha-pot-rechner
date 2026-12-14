@@ -1,4 +1,4 @@
-const CACHE='omaha-pwa-2.5.5';const ROOT=new URL('./',self.location.href);const FILES=['./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
+const CACHE='omaha-pwa-2.5.6';const ROOT=new URL('./',self.location.href);const FILES=['./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(FILES.map(f=>new Request(new URL(f,ROOT),{cache:'reload'})));})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('omaha-pwa-')&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
 self.addEventListener('message',e=>{if(e.data?.type==='ACTIVATE')self.skipWaiting();});
