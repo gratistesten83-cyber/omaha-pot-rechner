@@ -1,0 +1,103 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Poker-Sprachtest T1.0</title><style>
+:root{color-scheme:dark;font:16px system-ui;background:#101513;color:#e9efeb}*{box-sizing:border-box}body{margin:0;padding:16px}main{max-width:760px;margin:auto}h1{font-size:25px;margin:6px 0}h2{font-size:18px;margin:0 0 12px}section{background:#1b2520;border:1px solid #405249;border-radius:14px;padding:14px;margin:12px 0}p{line-height:1.45}small,.muted{color:#a5b9af}button,input,select{font:inherit;color:inherit;background:#263a30;border:1px solid #52695d;border-radius:8px;padding:11px;min-width:0}button{font-weight:700;cursor:pointer}button:disabled{opacity:.5}#start{background:#176c36}#stop{background:#613238}#state{font-weight:700;color:#9be38b}label{display:block;margin:8px 0}input[type=number]{width:100%}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}#raw{font-size:21px;overflow-wrap:anywhere}#out{font-size:24px;color:#a1e78d;overflow-wrap:anywhere}.log{max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px monospace;background:#101713;padding:10px;border-radius:8px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:7px 3px;border-bottom:1px solid #405249;overflow-wrap:anywhere}.bad{color:#ffaaa4}.good{color:#a1e78d}#manual{width:100%}</style><main><h1>Poker-Sprachtest</h1><small>T1.0 · getrennt von V2.5.42 · keine echte Buchung</small><section><h2>Mikrofon</h2><div id="state">AUS</div><div class="row"><button id="start">MIC AN</button><button id="stop" disabled>MIC AUS</button></div><label><input id="early" type="checkbox" checked> Sofort bei eindeutigem Zwischenergebnis (nur feste Aktionswörter)</label><label><input id="continuous" type="checkbox" checked> Dauerbetrieb</label><p class="muted">Mikrofon erst nach „Audio bereit“ testen. Keine Sprachausgabe, kein Zugriff auf App-Einstellungen.</p><div class="muted">Originaltext von Browser</div><div id="raw">–</div><div class="muted">Simulierte Aktion</div><div id="out">–</div><div id="compare"></div></section><section><h2>Simulierter Spielstand</h2><div class="grid"><label>Mindest-Raise<input id="min" type="number" min="0.5" step="0.5" value="17"></label><label>Max. Pot<input id="max" type="number" min="0.5" step="0.5" value="46"></label><label>Eigener Einsatz<input id="bet" type="number" min="0" step="0.5" value="1"></label><label>Höchster Einsatz<input id="high" type="number" min="0" step="0.5" value="10"></label></div><small>Die Werte bleiben bei jeder Simulation gleich. Keine automatische Begrenzung auf Max bei normalen Raises.</small><label>Zusätzliche FOLD-Wörter (kommagetrennt)<input id="fold" value="pass" style="width:100%"></label></section><section><h2>Texttest</h2><input id="manual" placeholder="auf 17:50 Uhr"><button id="test">Prüfen</button><div class="row" style="margin-top:8px"><button data-text="max">Max</button><button data-text="auf pott">Auf Pott</button><button data-text="auf 17:50 Uhr">17:50 Uhr</button><button data-text="pass">Pass</button></div><h2 style="margin-top:16px">Vergleich mit V2.5.42</h2><div id="cases"></div><button id="suite">Zahlentests wiederholen</button></section><section><h2>Erkennungsprotokoll</h2><small>Relative Zeit, Ergebnisindex, Zwischen-/Endergebnis und simulierte Ausführung. Keine Audioaufzeichnung.</small><pre class="log" id="log"></pre><div class="row"><button id="download">Protokoll sichern</button><button id="clear">Leeren</button></div></section></main><script>
+const $=id=>document.getElementById(id);const valid=n=>Number.isFinite(n)&&n>=0&&Number.isInteger(n*2);let s={end:false,wait:false,nlh220:false,high:10,min:7};let player={bet:1};const actor=()=>player;const max=()=>Number($('max').value);
+const norm = t => t.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[!?;]+$/g, '').trim();
+const units = { null: 0, ein: 1, eins: 1, eine: 1, zwei: 2, zwo: 2, zwai: 2, drei: 3, drai: 3, vier: 4, fier: 4, fuenf: 5, funf: 5, sechs: 6, sex: 6, sieben: 7, siebn: 7, acht: 8, ach: 8, neun: 9, noin: 9, zehn: 10, elf: 11, zwoelf: 12, dreizehn: 13, vierzehn: 14, fuenfzehn: 15, sechzehn: 16, siebzehn: 17, achtzehn: 18, neunzehn: 19, zwanzig: 20, dreissig: 30, vierzig: 40, fuenfzig: 50, sechzig: 60, siebzig: 70, achtzig: 80, neunzig: 90 };
+function englishInt(t){const u=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];const z=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];t=t.trim().replace(/-/g,' ').replace(/\s+/g,' ');if(u.includes(t))return u.indexOf(t);if(z.includes(t)&&t)return z.indexOf(t)*10;let m=t.match(/^(one|two|three|four|five|six|seven|eight|nine|a) hundred(?: (?:and )?(.+))?$/);if(m){let b=m[2]?englishInt(m[2]):0;return b!==null&&b<100?(m[1]==='a'?1:u.indexOf(m[1]))*100+b:null;}m=t.match(/^(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety) (one|two|three|four|five|six|seven|eight|nine)$/);return m?z.indexOf(m[1])*10+u.indexOf(m[2]):null;}
+function englishAmount(t){let m=t.match(/^(.+?) (?:point|dot) (five|five zero|fifty|5|50)$/);if(m){let a=/^\d+$/.test(m[1])?Number(m[1]):englishInt(m[1]);return a===null?null:a+.5;}let a=englishInt(t);if(a!==null)return a;m=t.match(/^(.+) (?:fifty|50)$/);if(m){a=/^\d+$/.test(m[1])?Number(m[1]):englishInt(m[1]);if(a!==null)return a+.5;}return null;}
+function germanWhole(t){
+ t=t.replace(/\s|-/g,'').replace(/zich/g,'zig').replace(/funf/g,'fuenf');
+ if(/^\d+$/.test(t))return Number(t);
+ if(Object.hasOwn(units,t))return units[t];
+ for(const [word,m] of [['tausend',1000],['hundert',100]]){const i=t.indexOf(word);if(i>=0){const a=i?germanWhole(t.slice(0,i)):1,b=t.slice(i+word.length),c=b?germanWhole(b):0;return a!==null&&a>0&&a<m&&c!==null&&c<m?a*m+c:null;}}
+ const m=t.match(/^(.+)und(.+)$/);if(m){const a=germanWhole(m[1]),b=germanWhole(m[2]);if(a>0&&a<10&&b>=20&&b<=90&&b%10===0)return a+b;}
+ return null;
+}
+// Generated aliases for all 1000 half-chip amounts through 500.
+let amountAliases;
+function buildAmountAliases(){
+ const map=new Map();
+ const put=(key,value)=>{key=norm(key).replace(/\s+/g,' ');if(!map.has(key))map.set(key,value);};
+ for(let n=0;n<=500;n++){
+  const w=norm(germanInt(n)); const forms=new Set([w,w.replace(/hundert/g,' hundert ').trim(),w.replace(/^einhundert/,'hundert')]);
+  for(const f of forms){if(n>0){put(f,n);put(f.replace('hundert','hundert '),n);}}
+ }
+ for(let n=0;n<500;n++){
+  const w=norm(germanInt(n)); const forms=new Set([w,w.replace(/hundert/g,' hundert ').trim(),w.replace(/^einhundert/,'hundert'),...(n===1?['ein','eine']:[])]);
+  for(const f of forms){for(const suffix of [' fuenfzig','fuenfzig',' und fuenfzig',' 50',' und 50'])put(f+suffix,n+.5);}
+  for(const suffix of [' 50',' 5',' und 50',' fuenfzig',' und fuenfzig',',50','.50',',5','.5'])put(String(n)+suffix,n+.5);
+ }
+ return map;
+}
+function num(t){
+ t=norm(t).replace(/\s*(euro|eur|€)$/,'').trim().replace(/([,.])\s+(?=\d)/g,'$1');
+ if(/^\d+(?:[.,]\d+)?$/.test(t))return Number(t.replace(',','.'));
+ if(!amountAliases)amountAliases=buildAmountAliases();
+ const alias=amountAliases.get(t.replace(/\s+/g,' '));if(alias!==undefined)return alias;
+ const d=t.split(/\s+(?:komma|punkt)\s+/);if(d.length===2){const a=germanWhole(d[0]);const tokens=d[1].split(/\s+/);const digits=tokens.map(x=>germanWhole(x));let frac;if(digits.every(x=>x!==null&&x>=0&&x<=9))frac=digits.join('');else if(/^\d+$/.test(d[1]))frac=d[1];else{const b=germanWhole(d[1]);if(b!==null)frac=String(b);}return a!==null&&frac!==undefined?a+Number('0.'+frac):null;}
+ const explicit=t.match(/^(.+?)\s+und\s+(fuenfzig|50)$/);if(explicit){const a=germanWhole(explicit[1]);if(a!==null)return a+.5;}
+ const whole=germanWhole(t);if(whole!==null)return whole;
+ const pair=t.match(/^(.+?)\s*(fuenfzig|50)$/);if(pair){const a=germanWhole(pair[1]);if(a!==null&&(!/^\d+$/.test(pair[1])||/\s/.test(t)))return a+.5;}
+ const compact=t.replace(/\s|-/g,'');if(compact==='halb')return .5;if(compact==='eineinhalb')return 1.5;if(compact.endsWith('einhalb')){const a=germanWhole(compact.slice(0,-7));if(a!==null)return a+.5;}
+ return englishAmount(t);
+}
+function germanInt(n, standalone=true){const u=['null','ein','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn'], z=['','','zwanzig','dreißig','vierzig','fünfzig','sechzig','siebzig','achtzig','neunzig'];if(n<20)return n===1&&standalone?'eins':u[n];if(n<100)return (n%10?u[n%10]+'und':'')+z[Math.floor(n/10)];if(n<1000)return u[Math.floor(n/100)]+'hundert'+(n%100?germanInt(n%100):'');if(n<1000000)return germanInt(Math.floor(n/1000),false)+'tausend'+(n%1000?germanInt(n%1000):'');return String(n);}
+const oldNum210=num;num=function(t){const x=norm(t).replace(/\s+/g,' ');if(/^(halber|ein halber|fuenfzig klein|50 klein)$/.test(x))return .5;const m=x.match(/^(.+?)\s+halb$/);if(m){const v=oldNum210(m[1]);return v!==null&&Number.isInteger(v)?v+.5:null;}return oldNum210(t);};
+const num213=num;num=function(t){const x=norm(t).replace(/\s+/g,' ').trim();if(/^(?:1\s*[/⁄]\s*2|½)$/.test(x))return .5;const m=x.match(/^(.+?)\s+1\s*[/⁄]\s*2$/)||x.match(/^(.+?)\s*½$/)||x.match(/^(.+?)\s+ein\s+halb$/);if(m){const v=num213(m[1].trim());if(v!==null&&Number.isInteger(v))return v+.5;}return num213(t);};
+const num217=num;num=function(t){const x=norm(String(t)).replace(/\s+/g,' ').trim();let m=x.match(/^(.+?)\s+und\s+(?:fuenfzig|50)$/);if(m){const a=germanWhole(m[1]);if(a!==null)return a+.5;}m=x.match(/^(.+?)\s*(?:fuenfzig)$/);if(m){const a=germanWhole(m[1]);if(a!==null&&a>0&&a<100)return a+.5;}const whole=germanWhole(x);if(/hundert|tausend/.test(x)&&whole!==null)return whole;return num217(t);};
+
+let pokerSpeech237=false;
+const pokerNumBase237=num;
+function pokerAllowed237(n){
+ if(!Number.isFinite(n)||n<=0||!valid(n)||!s||!actor()||s.end||s.wait)return false;
+ const p=actor(),low=Math.max(p.bet+0.5,s.high+s.min);
+ return n>=low-1e-8&&(s.nlh220||n<=max()+1e-8);
+}
+function pokerCandidates237(raw){
+ const t=norm(String(raw)).replace(/\s+/g,' ').trim();
+ if(!t||/hundert|tausend/.test(t))return [];
+ const result=[];const add=n=>{if(Number.isFinite(n)&&!result.includes(n))result.push(n)};
+ const parts=t.match(/^(.+?)\s+(50|fuenfzig|5|fuenf|halb)$/);
+ if(parts){const a=pokerNumBase237(parts[1]);if(Number.isInteger(a)&&a>=0&&a<=99){
+  if(/^(?:50|fuenfzig|halb)$/.test(parts[2]))add(a+.5);
+  else add(a+.5);
+ }}
+ // Chrome schreibt gelegentlich „350“ statt „3 50“ oder „15“ statt „1 5“.
+ // Nur korrigieren, wenn die ursprüngliche Zahl NICHT erlaubt, die Alternative aber erlaubt ist.
+ if(/^\d+$/.test(t)){
+  const n=Number(t);
+  if(n===50)add(.5);
+  if(n>=10&&n<=99&&t.endsWith('5'))add(Number(t.slice(0,-1))+.5);
+  if(n>=100&&n<=9999&&t.endsWith('50'))add(Number(t.slice(0,-2))+.5);
+ }
+ return result;
+}
+function pokerNumber237(raw){
+ const t=norm(String(raw)).trim();
+ const original=pokerNumBase237(t),candidates=pokerCandidates237(t);
+ if(original!==null&&pokerAllowed237(original))return original;
+ const allowed=candidates.filter(pokerAllowed237);
+ if(allowed.length===1)return allowed[0];
+ // A compact 250 may mean 2,50 even below the minimum. Validation follows separately.
+ if(original!==null&&s&&actor()&&!s.nlh220&&original>max()&&/^\d{3,4}$/.test(t)&&t.endsWith('50')&&candidates.length===1&&valid(candidates[0])&&candidates[0]<=max())return candidates[0];
+ return original;
+}
+num=function(t){return pokerSpeech237?pokerNumber237(t):pokerNumBase237(t)};
+
+function amount240(raw,type){const t=norm(String(raw)).trim().replace(/^(\d+)\s*:\s*(\d{2})$/,'$1,$2');let m=t.match(/^(.+?)\s+(?:fuenfzig|50|halb)$/);if(m&&!/hundert|tausend/.test(t)){const n=pokerNumBase237(m[1]);if(Number.isInteger(n)&&n>=0&&n<100)return n+.5;}const n=pokerNumBase237(t);if(type==='allin'){
+ // A short all-in is not subject to the minimum raise. Preserve whole two-digit amounts.
+ // Retain the existing compact 350 -> 3.50 fallback only for an out-of-range compact transcript.
+ if(pokerSpeech237&&n!==null&&s&&actor()&&!s.nlh220&&n>max()&&/^\d{3,4}$/.test(t)&&t.endsWith('50')){const alt=pokerCandidates237(t).filter(v=>valid(v)&&v>actor().bet&&v<=max());if(alt.length===1)return alt[0];}
+ return n;
+ }return pokerSpeech237?pokerNumber237(t):n;}
+
+function sync(){s.high=Number($('high').value);s.min=Number($('min').value)-s.high;player.bet=Number($('bet').value);pokerSpeech237=true;}
+function fixedAmount(raw,type){let t=norm(raw).replace(/[.!?]+$/,'').trim();const clock=t.match(/^(\d+)\s*(?::|uhr\s+)\s*(00|50)(?:\s*uhr)?$/);if(clock)return Number(clock[1])+Number(clock[2])/100;return amount240(t,type);}
+const fmt=n=>n==null||!Number.isFinite(n)?'nicht erkannt':n.toFixed(2).replace('.',',');
+function classify(raw){sync();const t=norm(raw).replace(/[.!?]+$/,'').trim().replace(/\s+/g,' ');if(/^(max|auf (max|pot|pott|port))$/.test(t))return {action:'RAISE POT',n:max(),instant:true};if(/^(moment|moment mal|einen moment|status)$/.test(t))return {action:'ABFRAGE',n:max(),instant:true};if(t==='bezahlt')return {action:'CALL',n:s.high,instant:true};if(t==='weiter')return {action:'CHECK',instant:true};if(t==='nicht dabei'||$('fold').value.split(',').map(x=>norm(x)).filter(Boolean).includes(t))return {action:'FOLD',instant:true};if(t==='alles')return {action:'ALL-IN · Betrag offen',instant:true};const m=t.match(/^(auf|erhoehung|alles|all[ -]?in)\s+(.+)$/);if(!m)return {action:'Ignoriert'};const type=/^(alles|all)/.test(m[1])?'allin':'raise';const old=amount240(m[2],type),n=fixedAmount(m[2],type);const ok=valid(n)&&n>0&&n>player.bet&&(type==='allin'||n>=Number($('min').value))&&n<=max();return {action:ok?(type==='allin'?'ALL-IN':'RAISE'):'Ungültig / nicht erkannt',n,old,amount:true};}
+let records=[],t0=performance.now();function log(t){const line=Math.round(performance.now()-t0)+' ms | '+t;records.push(line);$('log').textContent=records.slice(-300).join('\n');$('log').scrollTop=$('log').scrollHeight;}
+function show(t,q,src){$('raw').textContent=t;$('out').textContent=q.action+(q.n!=null?' · '+fmt(q.n):'');$('compare').textContent=q.amount?'V2.5.42 Zahlenparser: '+fmt(q.old)+' | Test: '+fmt(q.n):'';log(src+' → '+$('out').textContent);}
+let r=null,wanted=false,session=0;function state(t){$('state').textContent=t;}function start(){if(!wanted||r)return;const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){wanted=false;state('Spracherkennung nicht verfügbar');buttons();return;}const x=new R();r=x;const id=++session;const consumed=new Set();x.lang='de-DE';x.continuous=$('continuous').checked;x.interimResults=true;x.maxAlternatives=1;const active=()=>r===x;for(const [ev,label] of [['start','Erkennung gestartet'],['audiostart','Audio bereit'],['soundstart','Geräusch erkannt'],['speechstart','Sprache erkannt'],['speechend','Sprache beendet'],['soundend','Geräusch beendet'],['audioend','Audio beendet']])x['on'+ev]=()=>{if(!active())return;log('S'+id+' '+label);if(ev==='audiostart')state('AUDIO BEREIT');};x.onresult=e=>{if(!active())return;for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i],t=res[0].transcript,q=classify(t);$('raw').textContent=t;log('S'+id+' #'+i+' '+(res.isFinal?'FINAL':'ZWISCHEN')+' '+JSON.stringify(t)+(consumed.has(i)?' [bereits verarbeitet]':''));if(consumed.has(i))continue;if(res.isFinal||($('early').checked&&q.instant)){consumed.add(i);show(t,q,'Simulation');}}};x.onerror=e=>{if(!active())return;log('FEHLER '+e.error);state('Fehler: '+e.error);if(!['no-speech','aborted'].includes(e.error))wanted=false;buttons();};x.onend=()=>{if(!active())return;r=null;log('S'+id+' ENDE');state('AUS');if(wanted&&$('continuous').checked)setTimeout(start,0);else{wanted=false;buttons();}};try{x.start();state('STARTET');log('S'+id+' Start angefordert');}catch(e){r=null;wanted=false;state(String(e));buttons();}}function buttons(){$('start').disabled=wanted;$('stop').disabled=!wanted;}$('start').onclick=()=>{wanted=true;buttons();start();};$('stop').onclick=()=>{wanted=false;buttons();if(r){const x=r;r=null;x.abort();}state('AUS');log('Manuell gestoppt');};
+$('test').onclick=()=>show($('manual').value,classify($('manual').value),'Texttest');document.querySelectorAll('[data-text]').forEach(b=>b.onclick=()=>{$('manual').value=b.dataset.text;$('test').click();});$('manual').onkeydown=e=>{if(e.key==='Enter')$('test').click();};$('clear').onclick=()=>{records=[];t0=performance.now();$('log').textContent='';};$('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([records.join('\n')],{type:'text/plain'}));a.download='poker-sprachtest.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+function suite(){sync();const cases=[['17:50 Uhr',17.5],['17:50',17.5],['17 Uhr 50',17.5],['17,50',17.5],['siebzehn fünfzig',17.5],['drei fünfzig',3.5],['350',null],['dreihundert und fünfzig',300.5],['17:30 Uhr',null]];let table=document.createElement('table');table.innerHTML='<tr><th>Transkript</th><th>.42</th><th>Test</th></tr>';for(const [t,expected] of cases){const old=amount240(t,'raise'),n=fixedAmount(t,'raise');const row=table.insertRow();for(const v of [t,fmt(old),fmt(n)])row.insertCell().textContent=v;} $('cases').replaceChildren(table);}$('suite').onclick=suite;suite();
+</script></html>
