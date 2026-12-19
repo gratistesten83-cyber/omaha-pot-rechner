@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101513">
-<title>Omaha Pot Rechner V2.5.67</title>
+<title>Omaha Pot Rechner V2.5.68</title>
 <style>
 * {
   box-sizing:border-box
@@ -185,7 +185,7 @@ header{font-size:1.6rem;line-height:1.05} #heard{margin-bottom:5px;font-weight:4
 #playerDone,#wordsDialog button[id$="Done"]{width:100%}
 #settingsHome button[hidden],#profileHome[hidden]{display:none!important} #profileHome button,#geberRows button,#fbSave,#fbBack,#fbControls button{background:#176534;color:white;min-height:44px;border-radius:12px;margin:5px 0} #geberRows label{display:block;padding:12px;border:1px solid #40594c;border-radius:12px;margin:10px 0} #geberRows input{font-size:22px;font-weight:bold;width:100%} #fbControls section{padding:12px;border:1px solid #40594c;border-radius:12px;margin:12px 0} #fbControls input[type=range]{width:100%;accent-color:#36b65a} </style>
 <main>
-<section id="gameView"><div class="topline"><span id="appVersion">V2.5.67</span><div id="heard" aria-live="polite"></div><span aria-hidden="true"></span></div><header>
+<section id="gameView"><div class="topline"><span id="appVersion">V2.5.68</span><div id="heard" aria-live="polite"></div><span aria-hidden="true"></span></div><header>
 <span id="street">BEREIT</span>
 
 <span id="count">0 Spieler</span>
@@ -941,7 +941,7 @@ function startMic() {
     if (!R) { cancelMic(); return error('Spracherkennung nicht verfügbar. Dieser Browser unterstützt die benötigte Sprachschnittstelle nicht. Texteingabe bleibt verfügbar.'); }
     const r = new R(); rec = r; const consumed519=new Set(); let failure490=null, started490=false;let speechState539=voiceState539(),speechPending543=false,stopRequested543=false;const resultStates542=new Map();let soundPending554=false,soundState554=null,finalSeen554=false,flushEcho554='';
     const exactAction543=t=>{const w=vc239Norm(t);return (isMaxWord541(w)||addedAction543(w))&&phraseGroupsLive415().some(g=>g[1].includes(w))&&route241(t)?.[0]==='action';};
-    const actionFresh543=(t,i)=>!((typeof timerVoiceGuard559==='function'&&timerVoiceGuard559(t))||isMax539(t)||exactAction543(t)||vocabCheck503(t).keys.some(k=>isMaxWord541(k)||addedAction543(k)))||voiceStateSame539(i===undefined?speechState539:(resultStates542.get(i)||speechState539)); const ptt = settings.micMode === 'ptt';
+    const actionFresh543=(t,i)=>{const a=i===undefined?speechState539:(resultStates542.get(i)||speechState539);if(typeof timerCardVoiceGuard568==='function'&&timerCardVoiceGuard568(t)){const b=voiceState539();return Object.keys(a).every(k=>k==='timer'||a[k]===b[k]);}return !((typeof timerVoiceGuard559==='function'&&timerVoiceGuard559(t))||isMax539(t)||exactAction543(t)||vocabCheck503(t).keys.some(k=>isMaxWord541(k)||addedAction543(k)))||voiceStateSame539(a);}; const ptt = settings.micMode === 'ptt';
     r.lang = recognitionLang(); r.continuous = settings.micMode !== 'manual' && !tapPTT(); r.interimResults = ['continuous','wake'].includes(settings.micMode) || selectionContext518() || tapPTT() || (settings.instant438!==false && !ptt); r.maxAlternatives=5;
     r.onstart = () => { if (rec === r) { started490=true;continuousFailures=0; listening = true; if(!finishing)micStarted535(r); if(tapPTT()&&mic&&!tapDeadline)armTapWait(); if (finishing) try { r.stop(); } catch {} } };
     r.onspeechstart=()=>{if(rec===r){speechState539=voiceState539();speechPending543=true;finalSeen554=false;}if(rec===r&&tapPTT()&&mic)protectTapSpeech();if(rec===r&&settings.micMode==='wake')wakeTalking231=true;};
@@ -1362,7 +1362,7 @@ const command210=command;command=function(raw){const t=corrected(raw).replace(/[
 // Shared engine, alternate presentation.
 const oldNum210=num;num=function(t){const x=norm(t).replace(/\s+/g,' ');if(/^(halber|ein halber|fuenfzig klein|50 klein)$/.test(x))return .5;const m=x.match(/^(.+?)\s+halb$/);if(m){const v=oldNum210(m[1]);return v!==null&&Number.isInteger(v)?v+.5:null;}return oldNum210(t);};
 let compact210=localStorage.getItem('omahaView210')==='compact', session210=false, absent210=new Set(), pending210=null;
-const root210=document.createElement('section');root210.id='compact210';root210.innerHTML=`<div class="cHead"><div id="cMode"></div><button id="cMenu" aria-label="Menü">☰</button><div id="cCount"></div></div><nav id="cNav" hidden><button data-menu="settingsOpen">⚙ Einstellungen <span class="version216">V2.5.67</span></button><button data-menu="switch">▣ Spielansicht wechseln</button><button data-menu="rosterOpen">♧ Tischbelegung</button><button data-menu="geberOpen">♩ Geberprofile</button><button data-menu="newgame">⊕ Neues Spiel</button><button data-menu="close">Schließen</button></nav><div class="cHeader"><div id="cAbsent"></div><div><h2 id="cStreet"></h2><small>GESAMTPOT</small><h2 id="cPot"></h2></div><div id="cRight"></div></div><div id="cInfo"></div><div id="cBefore"></div><div class="cRow"><button id="cNext">FLOP</button><button id="cAll">ALL-IN</button></div><div class="cBig"><button id="cMax"><span class="potLine217">POT</span><span class="potLine217">RAISE</span><strong id="cMaxValue" class="potLine217"></strong></button><div><button id="cNew">Neue Hand</button><button id="cUndo">↶<br>Rückgängig</button></div></div><div class="cInput" id="cInput"><button id="cPad" aria-label="Zahlenpad">▦</button></div><div class="cRow" id="cBottom"><button id="cCall">CALL</button><button id="cFold">FOLD</button></div><div id="cStatus" role="status"></div>`;
+const root210=document.createElement('section');root210.id='compact210';root210.innerHTML=`<div class="cHead"><div id="cMode"></div><button id="cMenu" aria-label="Menü">☰</button><div id="cCount"></div></div><nav id="cNav" hidden><button data-menu="settingsOpen">⚙ Einstellungen <span class="version216">V2.5.68</span></button><button data-menu="switch">▣ Spielansicht wechseln</button><button data-menu="rosterOpen">♧ Tischbelegung</button><button data-menu="geberOpen">♩ Geberprofile</button><button data-menu="newgame">⊕ Neues Spiel</button><button data-menu="close">Schließen</button></nav><div class="cHeader"><div id="cAbsent"></div><div><h2 id="cStreet"></h2><small>GESAMTPOT</small><h2 id="cPot"></h2></div><div id="cRight"></div></div><div id="cInfo"></div><div id="cBefore"></div><div class="cRow"><button id="cNext">FLOP</button><button id="cAll">ALL-IN</button></div><div class="cBig"><button id="cMax"><span class="potLine217">POT</span><span class="potLine217">RAISE</span><strong id="cMaxValue" class="potLine217"></strong></button><div><button id="cNew">Neue Hand</button><button id="cUndo">↶<br>Rückgängig</button></div></div><div class="cInput" id="cInput"><button id="cPad" aria-label="Zahlenpad">▦</button></div><div class="cRow" id="cBottom"><button id="cCall">CALL</button><button id="cFold">FOLD</button></div><div id="cStatus" role="status"></div>`;
 $('gameView').before(root210);const mic210=$('mic'),cmd210=$('cmd'),micHome210=mic210.parentNode,cmdHome210=cmd210.parentNode;
 const css210=document.createElement('style');css210.textContent=`#compact210{background:#101210;color:#D0D6D2;padding:12px;border-radius:12px}#compact210[hidden],#cNav[hidden]{display:none!important}#compact210 button{color:#D0D6D2;background:#414541;border:0;border-radius:7px;min-height:44px;font-weight:bold}#compact210 h2{margin:0;color:#D0D6D2;font-size:1.55rem}#compact210 .cHead,#compact210 .cHeader{display:grid;grid-template-columns:1fr 2fr 1fr;gap:4px;text-align:center;align-items:start}#cMode,#cAbsent{text-align:left}#cMode{color:#509eff;font-weight:bold;font-size:1.3rem}#cCount,#cRight{text-align:right}#cCount{font-size:1.3rem;font-weight:bold}#cMenu{justify-self:center;min-height:32px!important;width:48px}#cNav{background:#292d29;padding:8px;border-radius:8px;margin:8px 0}#cNav button{display:block;width:100%;text-align:left;background:transparent;border-bottom:1px solid #444;border-radius:0;padding:16px 8px}#cNav button:last-child{text-align:center;border:1px solid #666;border-radius:24px;margin-top:8px}#cAbsent button{display:block;min-height:22px;background:transparent;padding:0;font-size:.75rem;font-weight:normal}#cRight{font-size:.8rem}#cInfo{border-block:1px solid #343834;margin:10px 0;padding:6px 0}#cInfo div{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:bold;padding:3px 0}.cRow,.cInput{display:flex;gap:6px;margin-top:8px}.cRow button{flex:1;min-width:0}.cBig{display:grid;grid-template-columns:2fr 1fr;gap:6px;height:108px;margin-top:8px}.cBig>div{display:grid;grid-template-rows:1fr 2fr;gap:4px}.cBig>div button{min-height:0!important;padding:2px}#cMax{background:#d77a16!important;font-size:1.15rem}#cMaxValue{font-size:1.6rem}#cNew{background:#91df78!important;color:#102710!important}#cNext{background:#ffd600!important;color:#111!important}#cAll,#cFold{background:#b52828!important}#cCall{background:#238536!important}#compact210 #mic{background:#2165bb;font-size:.72rem;flex:1}#compact210 #mic.on{background:#238536}#cInput #cmd{flex:7;min-width:0;width:0}#cPad{flex:1;min-width:0;padding:0}#cBefore button{min-height:32px;margin:2px;padding:4px 8px}#cStatus{font-size:.8rem;color:#ffb66c}body.compact210 #gameView,body.compact210 #controls,body.compact210 #controlsToggle{display:none!important}body.compact210 #settle:not([hidden]){display:block}#pad210{background:#252925;color:white;width:min(92vw,420px)}#pad210::backdrop{background:#000a}#pad210 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pad210 button{min-height:60px;font-size:1.6rem;background:#414541;color:white}#pad210 output{display:block;text-align:right;font-size:2rem;padding:12px}#pad210 #padOK{width:100%;background:#238536;margin-top:8px}#pad210 .padFooter533{display:flex;gap:8px;margin-top:8px}#pad210 .padFooter533 button{flex:1;min-width:0;width:100%;font-size:clamp(16px,5vw,25px);min-height:clamp(42px,7dvh,60px);padding:4px}#pad210 #padMode533[hidden]{display:none!important}#pad210 #padMode533{background:#403435!important;color:#C47777!important}#pad210[data-mode533="allin"] #padMode533{background:#405B70!important;color:#D0D6D2!important}#pad210[data-mode533="allin"] #padOK{background:#403435!important;color:#C47777!important}#pad210[data-mode533="allin"] h2{color:#C47777!important}`;document.head.append(css210);
 function setView210(v){compact210=v;localStorage.setItem('omahaView210',v?'compact':'classic');document.body.classList.toggle('compact210',v);root210.hidden=!v;if(v){($('cMenu')||$('cFold')).before(mic210);$('cInput').prepend(cmd210);}else{micHome210.prepend(mic210);cmdHome210.prepend(cmd210);}render();}
@@ -1696,7 +1696,7 @@ const b230=(parent,label,fn,cls='')=>button224(parent,label,fn,cls);
 function page230(title){screen230=title;home230.hidden=false;document.body.classList.add('homeActive230');home230.replaceChildren();node224('h1',home230,title);return home230;}
 function leave230(){home230.hidden=true;document.body.classList.remove('homeActive230');view230=true;setView210(true);if(settings.micMode==='continuous'){unlock();mic=true;micUI();resumeRecognition();}}
 function back230(fn=dashboard230){b230(home230,'Zurück',fn,'gray230');}
-function dashboard230(){if(settings.micMode!=='continuous')cancelMic();const r=page230('Home Game');const row=node224('div',r,undefined,'eveningHome463');const resume=b230(row,'ABEND FORTSETZEN',resumeEvening463,'big230');resume.disabled=!s&&!loadLocal('omahaSession230',null)?.s;b230(row,'NEUER ABEND',newEvening463,'big230 plo242');b230(r,'⚙ Einstellungen',()=> $('settingsOpen').click(),'gray230');b230(r,'⚡ Schnelleinstellungen',()=>quickMenu230(true),'gray230');node224('small',r,'Home Game · V2.5.67');}
+function dashboard230(){if(settings.micMode!=='continuous')cancelMic();const r=page230('Home Game');const row=node224('div',r,undefined,'eveningHome463');const resume=b230(row,'ABEND FORTSETZEN',resumeEvening463,'big230');resume.disabled=!s&&!loadLocal('omahaSession230',null)?.s;b230(row,'NEUER ABEND',newEvening463,'big230 plo242');b230(r,'⚙ Einstellungen',()=> $('settingsOpen').click(),'gray230');b230(r,'⚡ Schnelleinstellungen',()=>quickMenu230(true),'gray230');node224('small',r,'Home Game · V2.5.68');}
 function cash230(){const r=page230('CashGame');for(const m of ['PLO','Bomb-Pot'])b230(r,m,()=>{mode230=m;view230=true;startPage230()},'big230 '+(m==='PLO'?'plo242':'bomb242'));back230();}
 function tournament230(){const r=page230('Turnier');for(const m of ['PLO','Turnier fortsetzen'])b230(r,m,()=>alert('Turnierverwaltung ist noch nicht verfügbar.'),'blue230 big230');back230();}
 function design230(){const r=page230('Design Ansicht'),row=node224('div',r,undefined,'pair230');for(const [v,l] of [[false,'Voll'],[true,'Kompakt']])b230(row,l,()=>{view230=v;startPage230()},'big230');back230(cash230);}
@@ -2241,14 +2241,14 @@ function routeExact415(raw){const t=norm(String(raw)).replace(/[.!?]+$/,'').trim
  const m=vc239Match(raw);if(m&&(m.type==='question'||m.id.startsWith('q')||['undo','repeat','settings','vocabulary','flop','turn','river','showdown','payconfirm','paynext'].includes(m.id)))return ['catalog'];
  return null;
 }
-const phraseGroups415=[['CALL',['call','bezahlt']],['CHECK',['check','weiter']],['FOLD',['fold','raus','passt','paast','ist raus','nicht dabei']],['BET / RAISE',['auf','erhoehung','raise','bet']],['RAISE POT',potBase546],['Time / Timer',['time','zeit']],['ALL-IN',['alles','all-in','all in','allin']],['STRADDLE',['mit [betrag]','fuer [betrag]','von','vom','kein','ohne','kein strudel','ohne strudel']],['Spielsteuerung',['bitte','neue hand','neues spiel','position','abwesend','anwesend','anmelden','abmelden','showdown','deal','status','moment','moment mal','einen moment','mom ent','rueckgaengig','vor','zurueck','modus','abbrechen','pause','pause ende']]];
-const instantKey440='omahaInstant440';const instantFlags440=loadLocal(instantKey440,{});const instantDefaults440=['bitte','bezahlt','nicht dabei','alles','max','auf max','auf pot','auf pott','auf port','weiter','auf','erhoehung','zurueck','rueckgaengig'];function addedAction543(w){return ['CALL','CHECK','FOLD'].some(g=>(vocab441.added[g]||[]).includes(w))&&!vocab441.deleted.includes(w);}
+const phraseGroups415=[['CALL',['call','bezahlt']],['CHECK',['check','weiter']],['FOLD',['fold','raus','passt','paast','ist raus','nicht dabei']],['BET / RAISE',['auf','erhoehung','raise','bet']],['RAISE POT',potBase546],['Time / Timer',['time','zeit']],['Zeitkarten',['karte']],['ALL-IN',['alles','all-in','all in','allin']],['STRADDLE',['mit [betrag]','fuer [betrag]','von','vom','kein','ohne','kein strudel','ohne strudel']],['Spielsteuerung',['bitte','neue hand','neues spiel','position','abwesend','anwesend','anmelden','abmelden','showdown','deal','status','moment','moment mal','einen moment','mom ent','rueckgaengig','vor','zurueck','modus','abbrechen','pause','pause ende']]];
+const instantKey440='omahaInstant440';const instantFlags440=loadLocal(instantKey440,{});const instantDefaults440=['karte','bitte','bezahlt','nicht dabei','alles','max','auf max','auf pot','auf pott','auf port','weiter','auf','erhoehung','zurueck','rueckgaengig'];function addedAction543(w){return ['CALL','CHECK','FOLD'].some(g=>(vocab441.added[g]||[]).includes(w))&&!vocab441.deleted.includes(w);}
 function instantOn440(w){return instantFlags440[w]??(instantDefaults440.includes(w)||addedAction543(w)||isMaxWord541(w));}if(!localStorage.getItem('omahaUndoInstant537')){for(const w of ['zurueck','rueckgaengig'])instantFlags440[w]=true;saveLocal(instantKey440,instantFlags440);localStorage.setItem('omahaUndoInstant537','1');}
 const phraseKey415='omahaPhrase415';let phraseFlags415=loadLocal(phraseKey415,{});if(localStorage.getItem('paidPhrase414')==='1'&&!Object.hasOwn(phraseFlags415,'bezahlt'))phraseFlags415.bezahlt=true;
 if(!localStorage.getItem('omahaStraddle494')){if(!Object.hasOwn(phraseFlags415,'strudel [betrag]'))phraseFlags415['strudel [betrag]']=true;delete phraseFlags415['strudel auf [betrag]'];delete phraseFlags415['strudel 1'];saveLocal(phraseKey415,phraseFlags415);localStorage.setItem('omahaStraddle494','1');}
 if(!localStorage.getItem('omahaStraddle495')){if(!Object.hasOwn(phraseFlags415,'mit [betrag]'))phraseFlags415['mit [betrag]']=true;saveLocal(phraseKey415,phraseFlags415);localStorage.setItem('omahaStraddle495','1');}
 const vocab441=loadLocal('omahaVocab441',{added:{},deleted:[]});
- // V2.5.67: Time and Zeit default to both recognition switches on, once per installation.
+ // V2.5.68: Time and Zeit default to both recognition switches on, once per installation.
  if(!localStorage.getItem('omahaTimeVocab567')){for(const w of ['time','zeit']){phraseFlags415[w]=true;instantFlags440[w]=true;}vocab441.deleted=vocab441.deleted.filter(w=>!['time','zeit'].includes(w));saveLocal(phraseKey415,phraseFlags415);saveLocal(instantKey440,instantFlags440);saveLocal('omahaVocab441',vocab441);localStorage.setItem('omahaTimeVocab567','1');}
  // V2.5.60: user requested both Bitte switches on. Migrate once, then honor saved choices.
  if(!localStorage.getItem('omahaBitteTimer560')){phraseFlags415.bitte=true;instantFlags440.bitte=true;vocab441.deleted=vocab441.deleted.filter(w=>w!=='bitte');saveLocal(phraseKey415,phraseFlags415);saveLocal(instantKey440,instantFlags440);saveLocal('omahaVocab441',vocab441);localStorage.setItem('omahaBitteTimer560','1');}
@@ -2330,7 +2330,7 @@ render();
 <style>#compact210 #cInfo #show247{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:8px 6px!important;width:100%!important;margin:4px 0!important;align-items:center!important}#compact210 #showButton247{grid-column:1/-1!important;justify-self:center;width:85%;margin-bottom:5px!important;background:#354C40!important;border:1px solid #759981!important;animation:pulse247 2s ease-in-out infinite;min-height:40px!important;font-size:clamp(20px,5vw,32px)!important;padding:4px!important}#compact210 #show247 button:not(#showButton247){grid-column:auto!important;min-width:0!important;width:100%!important;max-width:100%!important;white-space:nowrap!important;margin:0!important;min-height:32px!important;padding:4px 0!important;font-size:clamp(11px,3.4vw,18px)!important;background:#405B70!important;border:1px solid #7895AA!important;animation:pulse247 2s ease-in-out infinite}#compact210:has(#show247) #cMax,#compact210:has(#show247) #pot230{min-height:90px!important}#compact210:has(#show247) #cBottom button{height:65px!important;min-height:65px!important}@keyframes pulse247{50%{filter:brightness(1.35)}}@media(prefers-reduced-motion:reduce){#compact210 #show247 button{animation:none!important}}</style><script>
 (()=>{
 const paidPanel=document.createElement('section');paidPanel441=paidPanel;paidPanel.innerHTML='<details id="phraseMenu415"><summary>Befehlserkennung</summary><div id="phraseBulk415"></div><div id="phraseRows415"></div></details>';paidPanel.id='vocabPanel441';paidPanel.className='card224';
-function drawPhrase415(){const root=paidPanel.querySelector('#phraseRows415');const opened=new Set([...root.querySelectorAll('details[open]')].map(d=>d.dataset.group));const first=!root.children.length;root.replaceChildren();const make=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;};const header=make('div','','phraseRow415 phraseHeader440');for(const t of ['Befehl','Im Satz','Sofort',''])header.append(make('span',t));root.append(header);for(const [g,ws] of phraseGroupsLive415()){const d=document.createElement('details'),h=make('summary',g);d.dataset.group=g;d.open=opened.has(g);d.append(h);for(const w of ws){const l=make('div','','phraseRow415');l.append(make('span',w));for(const instant of [false,true]){const read=()=>instant?instantOn440(w):!!phraseFlags415[w];const b=make('button','','phraseSwitch440');b.type='button';b.setAttribute('aria-label',w+' – '+(instant?'Soforterkennung':'Im Satz'));const paint=()=>{b.textContent=read()?'AN':'AUS';b.classList.toggle('on440',read());b.setAttribute('aria-pressed',String(read()));};b.onclick=()=>{if(instant){instantFlags440[w]=!read();saveLocal(instantKey440,instantFlags440);}else{phraseFlags415[w]=!read();saveLocal(phraseKey415,phraseFlags415);}paint();};paint();l.append(b);}const del=make('button','×','phraseDelete441');del.type='button';del.setAttribute('aria-label',w+' löschen');del.onclick=()=>{if(!confirm(w+' löschen?'))return;vocab441.deleted.push(w);saveVocab441();drawPhrase415();};l.append(del);d.append(l);}if(['CALL','CHECK','FOLD','BET / RAISE','RAISE POT','ALL-IN','STRADDLE','Time / Timer'].includes(g)){const add=make('button','+ Hinzufügen','phraseAdd441');add.type='button';add.onclick=()=>{const v=prompt('Neuer Befehl für '+g);if(!v)return;const w=vc239Norm(v);if(!w)return;const existing=phraseGroupsLive415().find(x=>x[1].includes(w));if(existing){if(existing[0]===g)return;if(g!=='RAISE POT'||(existing[0]!=='Weitere Vokabeln und Fragen'&&existing[0]!=='BET / RAISE')){alert('Dieses Wort ist bereits unter '+existing[0]+' hinterlegt.');return;}if(!confirm('„'+w+'“ künftig für RAISE POT verwenden?'))return;}if(g==='RAISE POT'&&phraseGroups415.some(([group,words])=>group!=='RAISE POT'&&group!=='BET / RAISE'&&words.includes(w))){alert('Dieses Wort ist bereits einem anderen Grundbefehl zugeordnet.');return;}vocab441.deleted=vocab441.deleted.filter(x=>x!==w);for(const group of Object.keys(vocab441.added))if(group!==g)vocab441.added[group]=vocab441.added[group].filter(x=>x!==w);if(!phraseGroups415.some(x=>x[0]===g&&x[1].includes(w)))(vocab441.added[g]??=[]).push(w);if(g==='Time / Timer'){phraseFlags415[w]=true;instantFlags440[w]=true;saveLocal(phraseKey415,phraseFlags415);saveLocal(instantKey440,instantFlags440);}saveVocab441();drawPhrase415();};d.append(add);}root.append(d);}}
+function drawPhrase415(){const root=paidPanel.querySelector('#phraseRows415');const opened=new Set([...root.querySelectorAll('details[open]')].map(d=>d.dataset.group));const first=!root.children.length;root.replaceChildren();const make=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;};const header=make('div','','phraseRow415 phraseHeader440');for(const t of ['Befehl','Im Satz','Sofort',''])header.append(make('span',t));root.append(header);for(const [g,ws] of phraseGroupsLive415()){const d=document.createElement('details'),h=make('summary',g);d.dataset.group=g;d.open=opened.has(g);d.append(h);for(const w of ws){const l=make('div','','phraseRow415');l.append(make('span',w));for(const instant of [false,true]){const read=()=>instant?instantOn440(w):!!phraseFlags415[w];const b=make('button','','phraseSwitch440');b.type='button';b.setAttribute('aria-label',w+' – '+(instant?'Soforterkennung':'Im Satz'));const paint=()=>{b.textContent=read()?'AN':'AUS';b.classList.toggle('on440',read());b.setAttribute('aria-pressed',String(read()));};b.onclick=()=>{if(instant){instantFlags440[w]=!read();saveLocal(instantKey440,instantFlags440);}else{phraseFlags415[w]=!read();saveLocal(phraseKey415,phraseFlags415);}paint();};paint();l.append(b);}const del=make('button','×','phraseDelete441');del.type='button';del.setAttribute('aria-label',w+' löschen');del.onclick=()=>{if(!confirm(w+' löschen?'))return;vocab441.deleted.push(w);saveVocab441();drawPhrase415();};l.append(del);d.append(l);}if(['CALL','CHECK','FOLD','BET / RAISE','RAISE POT','ALL-IN','STRADDLE','Time / Timer','Zeitkarten'].includes(g)){const add=make('button','+ Hinzufügen','phraseAdd441');add.type='button';add.onclick=()=>{const v=prompt('Neuer Befehl für '+g);if(!v)return;const w=vc239Norm(v);if(!w)return;const existing=phraseGroupsLive415().find(x=>x[1].includes(w));if(existing){if(existing[0]===g)return;if(g!=='RAISE POT'||(existing[0]!=='Weitere Vokabeln und Fragen'&&existing[0]!=='BET / RAISE')){alert('Dieses Wort ist bereits unter '+existing[0]+' hinterlegt.');return;}if(!confirm('„'+w+'“ künftig für RAISE POT verwenden?'))return;}if(g==='RAISE POT'&&phraseGroups415.some(([group,words])=>group!=='RAISE POT'&&group!=='BET / RAISE'&&words.includes(w))){alert('Dieses Wort ist bereits einem anderen Grundbefehl zugeordnet.');return;}vocab441.deleted=vocab441.deleted.filter(x=>x!==w);for(const group of Object.keys(vocab441.added))if(group!==g)vocab441.added[group]=vocab441.added[group].filter(x=>x!==w);if(!phraseGroups415.some(x=>x[0]===g&&x[1].includes(w)))(vocab441.added[g]??=[]).push(w);if(g==='Time / Timer'||g==='Zeitkarten'){phraseFlags415[w]=g==='Time / Timer';instantFlags440[w]=true;saveLocal(phraseKey415,phraseFlags415);saveLocal(instantKey440,instantFlags440);}saveVocab441();drawPhrase415();};d.append(add);}root.append(d);}}
 for(const instant of [false,true])for(const on of [true,false]){const b=document.createElement('button');b.type='button';b.textContent=(instant?'Sofort':'Im Satz')+' alle '+(on?'AN':'AUS');b.onclick=()=>{for(const w of phraseGroupsLive415().flatMap(g=>g[1]))(instant?instantFlags440:phraseFlags415)[w]=on;saveLocal(instant?instantKey440:phraseKey415,instant?instantFlags440:phraseFlags415);drawPhrase415();};paidPanel.querySelector('#phraseBulk415').append(b);}paidPanel.querySelector('#phraseMenu415').addEventListener('toggle',()=>{if(paidPanel.querySelector('#phraseMenu415').open&&paidPanel.isConnected)drawPhrase415();});
 
 const sel=$('micSource412'), status=$('micStatus412'), meter=$('micLevel412'), test=$('micTest412');
@@ -2536,7 +2536,7 @@ const change462=change245;change245=function(raw,op,...a){const result=change462
 restoreAbsent462();
 
 function resumeEvening463(){if(!s){const saved=loadLocal('omahaSession230',null);if(!saved?.s)return;s=saved.s;h=saved.h||[];redoStack223=saved.redo||[];absent210=new Set(saved.abs||[]);restoreAbsent462();page211=saved.page||0;session210=true;pending210=null;}if(s.nlh220)return modeDealer463();mode230=s.bomb?'Bomb-Pot':'PLO';variant220='PLO';leave230();}
-function newEvening463(){absent210.clear();saveLocal('omahaAbsent462',[]);queued245.length=0;const l=ledger448();saveLocal('omahaEvening448',{hands:{},skip:[...new Set([...(l.skip||[]),...Object.keys(l.hands||{}),...(s?.eveningId448?[s.eveningId448]:[])])]});saveLocal('omahaSession230',null);s=null;h=[];page211=0;session210=false;pending210=null;queue443=null;bound443=null;redoStack223.length=0;max230=Math.max(3,roster.filter(x=>x.active).length||8);seatDraft230=roster.map(x=>x.playerId||'');drawTable230();}
+function newEvening463(){saveLocal('omahaTimeCards568',{});saveLocal('omahaCardClock568',null);absent210.clear();saveLocal('omahaAbsent462',[]);queued245.length=0;const l=ledger448();saveLocal('omahaEvening448',{hands:{},skip:[...new Set([...(l.skip||[]),...Object.keys(l.hands||{}),...(s?.eveningId448?[s.eveningId448]:[])])]});saveLocal('omahaSession230',null);s=null;h=[];page211=0;session210=false;pending210=null;queue443=null;bound443=null;redoStack223.length=0;max230=Math.max(3,roster.filter(x=>x.active).length||8);seatDraft230=roster.map(x=>x.playerId||'');drawTable230();}
 function modeDealer463(){const list=settings.tableNames?sessionList211():roster.filter(r=>r.active&&!absent210.has(r.seat));if(list.length<3)return error('Mindestens drei anwesende Spieler erforderlich.');return choice240('Modus',[{label:'Omaha',value:'PLO'},{label:'BombPot',value:'Bomb-Pot'}],2,m=>{mode230=m;const go=a=>{ante240=a;choice240('Dealer-Position',list.map(r=>({label:r.name||'Platz '+r.seat,value:r.seat})),3,seat=>{variant220='PLO';view230=true;if(startSession211(seat,false,m==='Bomb-Pot',a,0,false))leave230();},'dealer');};if(m==='Bomb-Pot')bombAsk230(go);else go(5);},'mode');}
 const display463=$('displayDialog');select210.hidden=true;select210.style.display='none';display463.querySelector('h2').textContent='Anzeige & Design';
 function section463(title){const d=document.createElement('details');d.className='design463';const sm=document.createElement('summary');sm.textContent=title;d.append(sm);return d;}
@@ -2888,29 +2888,71 @@ sync();
 (()=> {
  const panel=document.createElement('section');panel.id='timerRules559';
  panel.innerHTML='<h3>Timer / Time</h3><div class="timerRow559"><b>TIMER</b><button type="button" id="timerOn559">AN</button><button type="button" id="timerOff559">AUS</button></div><label>Spielerzeit (Sekunden)<input id="timerSecs559" type="number" min="1" max="600" step="1" inputmode="numeric"></label><small>Dauerbetrieb: „Bitte“ startet die erste Spielerzeit pro Hand oder Setzrunde. Erfolgt vorher eine Spielaktion, startet die Zeit beim nächsten Spieler automatisch.</small><div class="timerRow559"><b>TIME</b><button type="button" id="timeOn559">AN</button><button type="button" id="timeOff559">AUS</button></div><label>Spielerzeit (Sekunden)<input id="timeSecs559" type="number" min="1" max="600" step="1" inputmode="numeric"></label><small>Nur auf Kommando „Time“, „Zeit“ oder eine eigene Vokabel (Befehlserkennung → Time / Timer). Nach Ablauf FOLD antippen oder einen hinterlegten Fold-Befehl sagen.</small>';
+ panel.insertAdjacentHTML('beforeend','<h3>Zeitkarten</h3><label>Zeit pro Karte (Sekunden)<input id="cardSecs568" type="number" min="1" max="600" step="1" inputmode="numeric"></label><label>Anzahl Karten pro Spieler / Abend<input id="cardCount568" type="number" min="0" max="99" step="1" inputmode="numeric"></label><small>„Karte“ vormerken; zusätzliche Zeit läuft erst nach der regulären Zeit. 0 Karten = deaktiviert.</small>');
  $('page_gameSettings').append(panel);
  const modeOf559=o=>['timer','time'].includes(o?.turnTimerMode559)?o.turnTimerMode559:'off';
  const validSecs559=v=>Number.isInteger(Number(v))&&Number(v)>=1&&Number(v)<=600;
  const secsOf559=(o,key,def)=>validSecs559(o?.[key])?Number(o[key]):def;
+ const validCount568=v=>v!==''&&v!=null&&Number.isInteger(Number(v))&&Number(v)>=0&&Number(v)<=99;
+ const cardLimit568=o=>validCount568(o?.cardCount568)?Number(o.cardCount568):3;
+ const cardDuration568=o=>secsOf559(o,'cardSeconds568',30);
  function paintRules559(){
   const m=modeOf559(draft);
   for(const [id,on] of [['timerOn559',m==='timer'],['timerOff559',m!=='timer'],['timeOn559',m==='time'],['timeOff559',m!=='time']]){$(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',String(on));}
   $('timerSecs559').value=secsOf559(draft,'timerSeconds559',30);$('timeSecs559').value=secsOf559(draft,'timeSeconds559',20);
+  $('cardSecs568').value=cardDuration568(draft);$('cardCount568').value=cardLimit568(draft);
  }
  const oldSettingsUI=settingsUI;settingsUI=function(...a){const result=oldSettingsUI(...a);if(draft)paintRules559();return result;};
  for(const [id,m] of [['timerOn559','timer'],['timeOn559','time'],['timerOff559','timer'],['timeOff559','time']])$(id).onclick=()=>{if(!draft)return;const on=id.endsWith('On559');if(on)draft.turnTimerMode559=m;else if(modeOf559(draft)===m)draft.turnTimerMode559='off';paintRules559();};
  $('timerSecs559').oninput=()=>{draft.timerSeconds559=$('timerSecs559').value;};
  $('timeSecs559').oninput=()=>{draft.timeSeconds559=$('timeSecs559').value;};
+ $('cardSecs568').oninput=()=>{draft.cardSeconds568=$('cardSecs568').value;};
+ $('cardCount568').oninput=()=>{draft.cardCount568=$('cardCount568').value;};
  const oldGame=$('gameSettings').onclick;$('gameSettings').onclick=function(e){const result=oldGame?.call(this,e);if(draft)paintRules559();return result;};
  const oldSave=$('settingsSave').onclick;$('settingsSave').onclick=function(e){
   if(!$('page_gameSettings').hidden||draft.timerSeconds559!==undefined||draft.timeSeconds559!==undefined){const a=$('page_gameSettings').hidden?(draft.timerSeconds559??30):$('timerSecs559').value,b=$('page_gameSettings').hidden?(draft.timeSeconds559??20):$('timeSecs559').value;if(!validSecs559(a)||!validSecs559(b)){$('settingError').textContent='Timer / Time: bitte 1–600 ganze Sekunden einstellen.';return;}draft.timerSeconds559=Number(a);draft.timeSeconds559=Number(b);draft.turnTimerMode559=modeOf559(draft);}
+  if(!$('page_gameSettings').hidden||draft.cardSeconds568!==undefined||draft.cardCount568!==undefined){
+   const a=$('page_gameSettings').hidden?(draft.cardSeconds568??30):$('cardSecs568').value,b=$('page_gameSettings').hidden?(draft.cardCount568??3):$('cardCount568').value;
+   if(!validSecs559(a)||!validCount568(b)){$('settingError').textContent='Zeitkarten: 1–600 Sekunden und 0–99 Karten einstellen.';return;}
+   draft.cardSeconds568=Number(a);draft.cardCount568=Number(b);
+  }
   const result=oldSave?.call(this,e);sync559();return result;
  };
  const info=$('cInfo'),ns='http://www.w3.org/2000/svg',led=document.createElementNS(ns,'svg'),fold=document.createElement('button'),badge=document.createElement('span');
  led.classList.add('timerLed559');led.setAttribute('aria-hidden','true');
  fold.type='button';fold.className='timerFold559';fold.textContent='FOLD';fold.setAttribute('aria-label','Fold bestätigen');badge.className='timerBadge560';badge.setAttribute('aria-label','Verbleibende Sekunden');
  const segments=Array.from({length:35},()=>{const p=document.createElementNS(ns,'path');p.setAttribute('fill','none');p.setAttribute('stroke-width','5');p.setAttribute('stroke-linecap','butt');p.setAttribute('pathLength','100');p.style.display='none';led.append(p);return p;});
- let hand=null,street=null,turn=null,mode='off',duration=0,phase='idle',armed=false,left=0,last=null,wasReady=false,frame=0,pathW=0,pathH=0;
+ let hand=null,street=null,turn=null,mode='off',duration=0,baseDuration=0,phase='idle',armed=false,left=0,last=null,wasReady=false,frame=0,pathW=0,pathH=0;
+ let cardQueue568=[],cardActive568=false,cardCheckpoint568=0;
+ function cardPlayerKey568(p){
+  const seat=p.seat||p.id;if(!settings.tableNames)return 'seat:'+seat;
+  const entry=roster.find(r=>r.seat===seat&&r.name===p.name)||playersDB.find(r=>r.name===p.name);
+  return entry?.playerId||entry?.id?'player:'+(entry.playerId||entry.id):p.name?'name:'+norm(p.name):'seat:'+seat;
+ }
+ function cardSignature568(){return s?.eveningId448&&s.turn!=null?[s.eveningId448,s.street,s.turn,h.length].join(':'):null;}
+ function persistCardClock568(now=performance.now()){
+  if(!cardQueue568.length&&!cardActive568)return;
+  const key=cardSignature568();if(!key)return;
+  saveLocal('omahaCardClock568',{key,mode,queue:[...cardQueue568],active:cardActive568,phase,left,duration,armed});cardCheckpoint568=now;
+ }
+ function clearCards568(){if(cardQueue568.length||cardActive568)saveLocal('omahaCardClock568',null);cardQueue568=[];cardActive568=false;duration=baseDuration;}
+ function restoreCards568(){
+  const data=loadLocal('omahaCardClock568',null);if(!data)return;
+  if(data.key!==cardSignature568()||data.mode!==mode){if(s)saveLocal('omahaCardClock568',null);return;}
+  if(!Array.isArray(data.queue)||!data.queue.every(validSecs559)||typeof data.active!=='boolean'||!validSecs559(data.duration)||!['waiting','idle','running','expired'].includes(data.phase)||!Number.isFinite(data.left)||data.left<0||data.left>data.duration*1000)return;
+  cardQueue568=data.queue.slice();cardActive568=data.active;duration=data.duration;phase=data.phase;left=data.left;armed=!!data.armed;last=null;wasReady=false;
+  // Do not replay beeps that elapsed before the browser was closed.
+  warned561.clear();if(phase==='running')for(const mark of marks561)if(mark*1000>left)warned561.add(mark);
+ }
+ function nextCard568(){if(!cardQueue568.length)return false;cardActive568=true;duration=cardQueue568.shift();resetClock559('running');persistCardClock568();return true;}
+ function useCard568(){
+  if(!ready559()||mode==='off')return false;
+  const key=cardPlayerKey568(actor()),used=loadLocal('omahaTimeCards568',{}),count=Number(used[key])||0;
+  if(count>=cardLimit568(settings)){$('status').textContent='Alle Zeit Karten verbraucht';timerSpeak561('Alle Zeit Karten verbraucht',settings.speechRate);return true;}
+  used[key]=count+1;saveLocal('omahaTimeCards568',used);cardQueue568.push(cardDuration568(settings));
+  if(phase==='expired')nextCard568();
+  persistCardClock568();sync559();return true;
+ }
  const green=[53,191,105],orange=[229,160,68],red=[224,77,77];
  const rgb=c=>'rgb('+c.map(Math.round).join(',')+')';
  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -2934,7 +2976,7 @@ sync();
   unlock();tone(880,.12,.045,'sine',settings.okVolume??100);
   if(mark===0)timerSpeak561('Fold vorgemerkt',150);
  }
- function begin559(){resetClock559('running');last=performance.now();wasReady=ready559();}
+ function begin559(){resetClock559('running');last=performance.now();wasReady=ready559();persistCardClock568();}
  function detach559(){led.remove();fold.remove();badge.remove();info.classList.remove('timerHost559','timerExpired559');}
  function geometry559(){
   const w=info.clientWidth,h=info.clientHeight;if(w===pathW&&h===pathH)return;pathW=w;pathH=h;if(w<20||h<20)return;
@@ -2970,26 +3012,26 @@ sync();
   for(let i=0;i<segments.length;i++){const p=segments[i],v=pieces[i];if(!v){p.style.display='none';continue;}const [a,b,color]=v;p.style.display='';p.setAttribute('stroke',rgb(color));p.setAttribute('stroke-dasharray',Math.min(progress-a,b-a+0.07)+' 100');p.setAttribute('stroke-dashoffset',String(-a));}
  }
  function sync559(now=performance.now()){
-  const cfg=config559(),changed=cfg.m!==mode||cfg.d!==duration;mode=cfg.m;duration=cfg.d;
-  if(mode==='off'){hand=null;street=null;turn=null;armed=false;resetClock559('idle');detach559();if(frame){cancelAnimationFrame(frame);frame=0;}return;}
-  if(changed||hand!==s||street!==s?.street){hand=s;street=s?.street;turn=s?.turn;armed=false;resetClock559(mode==='timer'?'waiting':'idle');}
+  const cfg=config559(),changed=cfg.m!==mode||cfg.d!==baseDuration;mode=cfg.m;baseDuration=cfg.d;
+  if(mode==='off'){clearCards568();hand=null;street=null;turn=null;armed=false;resetClock559('idle');detach559();if(frame){cancelAnimationFrame(frame);frame=0;}return;}
+  if(changed||hand!==s||street!==s?.street){clearCards568();hand=s;street=s?.street;turn=s?.turn;armed=false;resetClock559(mode==='timer'?'waiting':'idle');if(game559())restoreCards568();}
   else if(turn!==s?.turn){
    // A valid first action before Bitte also releases the automatic timer for the next player.
    // Setup changes, invalid actions, completed streets and manual TIME never arm it.
    if(mode==='timer'&&phase==='waiting'&&game559()&&s.p.some(p=>p.id===turn&&p.acted))armed=true;
-   turn=s?.turn;resetClock559(mode==='timer'?(armed?'running':'waiting'):'idle');
+   clearCards568();turn=s?.turn;resetClock559(mode==='timer'?(armed?'running':'waiting'):'idle');
   }
-  if(!game559()){if(s?.end||s?.wait||s?.showdown221||!s){armed=false;resetClock559(mode==='timer'?'waiting':'idle');}last=null;wasReady=false;detach559();if(frame){cancelAnimationFrame(frame);frame=0;}return;}
+  if(!game559()){if(s?.end||s?.wait||s?.showdown221||!s){clearCards568();armed=false;resetClock559(mode==='timer'?'waiting':'idle');}last=null;wasReady=false;detach559();if(frame){cancelAnimationFrame(frame);frame=0;}return;}
   const ready=ready559();
   let feedback561=false;
   if(phase==='running'){
    feedback561=ready;
    if(ready&&wasReady&&last!==null)left=Math.max(0,left-Math.max(0,now-last));
-   if(left<=0)phase='expired';
+   if(left<=0){if(nextCard568())feedback561=false;else{phase='expired';persistCardClock568(now);}}
   }
   last=last===null?now:Math.max(last,now);wasReady=ready;paint559(now,ready);
   if(phase==='running'&&!frame)frame=requestAnimationFrame(t=>{frame=0;sync559(t);});
-  if(feedback561)timerAudio561();
+  if(feedback561)timerAudio561();if((cardQueue568.length||cardActive568)&&now-cardCheckpoint568>=1000)persistCardClock568(now);
  }
  function timerBitte560(raw){
   if(vocab441.deleted.includes('bitte'))return false;const t=vc239Norm(raw);if(t==='bitte')return true;
@@ -3010,9 +3052,18 @@ sync();
   if(phraseGroupsLive415().flatMap(g=>g[1]).some(w=>w!=='bitte'&&!words.includes(w)&&padded.includes(' '+w+' ')))return null;
   return hits[0];
  }
+ function cardMatch568(raw){
+  const t=vc239Norm(raw),words=phraseGroupsLive415().find(([g])=>g==='Zeitkarten')?.[1]||[];
+  if(words.includes(t))return t;
+  if(/\d|\b(?:nicht|kein|keine|keinen|nie|niemals|unbezahlt)\b/.test(t))return null;
+  const p=' '+t.replace(/[^a-z0-9]+/g,' ').trim()+' ',hits=words.filter(w=>p.includes(' '+w+' '));
+  if(hits.length!==1||!phraseFlags415[hits[0]])return null;
+  if(phraseGroupsLive415().flatMap(g=>g[1]).some(w=>w!=='bitte'&&!words.includes(w)&&p.includes(' '+w+' ')))return null;return hits[0];
+ }
  function intent559(raw){
   const selected=modeOf559(settings);if(selected!=='off')sync559();if(!ready559())return null;
   const t=vc239Norm(raw);
+  if(selected!=='off'&&cardMatch568(raw))return 'card';
   if(selected!=='off'&&phase==='expired'&&t==='weiter')return 'ignore';
   if(selected==='timer'&&phase==='waiting'&&timerBitte560(raw))return 'startBitte';
   // Bitte closes hand setup without booking a poker action, even without an automatic timer.
@@ -3021,6 +3072,7 @@ sync();
   return null;
  }
  function execute559(intent){
+  if(intent==='card')return useCard568();
   if(intent==='startBitte'){
    const selected=modeOf559(settings);
    const started=before210();
@@ -3034,10 +3086,10 @@ sync();
   return true;
  }
  // Contextual timer commands. Showdown „Weiter/Bitte“ and normal Fold vocabulary remain unchanged.
- const oldVocab=vocabCheck503;vocabCheck503=function(raw){const i=intent559(raw);return i?{ok:true,keys:i==='startBitte'?['bitte']:i==='start'?[timeMatch567(raw)]:[]}:oldVocab(raw);};
+ const oldVocab=vocabCheck503;vocabCheck503=function(raw){const i=intent559(raw);return i?{ok:true,keys:i==='startBitte'?['bitte']:i==='start'?[timeMatch567(raw)]:i==='card'?[cardMatch568(raw)]:[]}:oldVocab(raw);};
  const oldStrict=strictAccept;strictAccept=function(raw){return !!intent559(raw)||oldStrict(raw);};
- const oldInstantShort=instantShort438;instantShort438=function(raw){const i=intent559(raw);if(i==='startBitte'||i==='start')return settings.instant438!==false&&instantOn440(i==='startBitte'?'bitte':timeMatch567(raw));return oldInstantShort(raw);};
- const oldInstantFinal=instantFinal438;instantFinal438=function(raw){const i=intent559(raw);if(i==='startBitte'||i==='start')return settings.instant438!==false&&instantOn440(i==='startBitte'?'bitte':timeMatch567(raw));return oldInstantFinal(raw);};
+ const oldInstantShort=instantShort438;instantShort438=function(raw){const i=intent559(raw);if(i==='startBitte'||i==='start'||i==='card')return settings.instant438!==false&&instantOn440(i==='startBitte'?'bitte':i==='card'?cardMatch568(raw):timeMatch567(raw));return oldInstantShort(raw);};
+ const oldInstantFinal=instantFinal438;instantFinal438=function(raw){const i=intent559(raw);if(i==='startBitte'||i==='start'||i==='card')return settings.instant438!==false&&instantOn440(i==='startBitte'?'bitte':i==='card'?cardMatch568(raw):timeMatch567(raw));return oldInstantFinal(raw);};
  const oldVoice=voiceCommand;voiceCommand=function(raw){const i=intent559(raw);if(i==='ignore'){$('heard').textContent=raw;return execute559(i);}return oldVoice(raw);};
  const oldExec=executeVoice;executeVoice=function(raw){const i=intent559(raw);return i?execute559(i):oldExec(raw);};
  const oldCmd=command;command=function(raw){const i=intent559(raw);return i?execute559(i):oldCmd(raw);};
@@ -3048,8 +3100,10 @@ sync();
  const oldRender=render;render=function(...args){const result=oldRender(...args);sync559();return result;};
  // Recognition snapshots reject a late timer command from another player/street.
  window.timerStamp559=()=>modeOf559(settings)==='off'?null:mode+':'+(phase==='running'&&wasReady&&last!==null&&ready559()&&performance.now()-last>=left?'expired':phase);
- window.timerVoiceGuard559=raw=>/\bbitte\b/.test(vc239Norm(raw))||!!timeMatch567(raw)||(modeOf559(settings)!=='off'&&vc239Norm(raw)==='weiter');
- document.addEventListener('visibilitychange',()=>{last=null;wasReady=false;sync559();});
+ window.timerCardVoiceGuard568=raw=>!!cardMatch568(raw);
+ window.timerVoiceGuard559=raw=>!!cardMatch568(raw)||/\bbitte\b/.test(vc239Norm(raw))||!!timeMatch567(raw)||(modeOf559(settings)!=='off'&&vc239Norm(raw)==='weiter');
+ document.addEventListener('visibilitychange',()=>{persistCardClock568();last=null;wasReady=false;sync559();});
+ window.addEventListener('pagehide',()=>persistCardClock568());
  // When dialogs close, reattach a paused or expired display without restarting it.
  new MutationObserver(records=>{if(records.some(r=>r.target.tagName==='DIALOG'||r.target===home230||r.target===root210))sync559();}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open','hidden']});
  sync559();
