@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101513">
-<title>Omaha Pot Rechner V2.5.70</title>
+<title>Omaha Pot Rechner V2.5.71</title>
 <style>
 * {
   box-sizing:border-box
@@ -185,7 +185,7 @@ header{font-size:1.6rem;line-height:1.05} #heard{margin-bottom:5px;font-weight:4
 #playerDone,#wordsDialog button[id$="Done"]{width:100%}
 #settingsHome button[hidden],#profileHome[hidden]{display:none!important} #profileHome button,#geberRows button,#fbSave,#fbBack,#fbControls button{background:#176534;color:white;min-height:44px;border-radius:12px;margin:5px 0} #geberRows label{display:block;padding:12px;border:1px solid #40594c;border-radius:12px;margin:10px 0} #geberRows input{font-size:22px;font-weight:bold;width:100%} #fbControls section{padding:12px;border:1px solid #40594c;border-radius:12px;margin:12px 0} #fbControls input[type=range]{width:100%;accent-color:#36b65a} </style>
 <main>
-<section id="gameView"><div class="topline"><span id="appVersion">V2.5.70</span><div id="heard" aria-live="polite"></div><span aria-hidden="true"></span></div><header>
+<section id="gameView"><div class="topline"><span id="appVersion">V2.5.71</span><div id="heard" aria-live="polite"></div><span aria-hidden="true"></span></div><header>
 <span id="street">BEREIT</span>
 
 <span id="count">0 Spieler</span>
@@ -941,7 +941,7 @@ function startMic() {
     if (!R) { cancelMic(); return error('Spracherkennung nicht verfügbar. Dieser Browser unterstützt die benötigte Sprachschnittstelle nicht. Texteingabe bleibt verfügbar.'); }
     const r = new R(); rec = r; const consumed519=new Set(); let failure490=null, started490=false;let speechState539=voiceState539(),speechPending543=false,stopRequested543=false;const resultStates542=new Map();let soundPending554=false,soundState554=null,finalSeen554=false,flushEcho554='';
     const exactAction543=t=>{const w=vc239Norm(t);return (isMaxWord541(w)||addedAction543(w))&&phraseGroupsLive415().some(g=>g[1].includes(w))&&route241(t)?.[0]==='action';};
-    const actionFresh543=(t,i)=>{const a=i===undefined?speechState539:(resultStates542.get(i)||speechState539);if(typeof timerCardVoiceGuard568==='function'&&timerCardVoiceGuard568(t)){const b=voiceState539();return Object.keys(a).every(k=>k==='timer'||a[k]===b[k]);}return !((typeof timerVoiceGuard559==='function'&&timerVoiceGuard559(t))||isMax539(t)||exactAction543(t)||vocabCheck503(t).keys.some(k=>isMaxWord541(k)||addedAction543(k)))||voiceStateSame539(a);}; const ptt = settings.micMode === 'ptt';
+    const actionFresh543=(t,i)=>{const a=i===undefined?speechState539:(resultStates542.get(i)||speechState539);if(a.hand?.manualNlh571||s?.manualNlh571||typeof timerCardVoiceGuard568==='function'&&timerCardVoiceGuard568(t)){const b=voiceState539();return Object.keys(a).every(k=>k==='timer'||a[k]===b[k]);}return !((typeof timerVoiceGuard559==='function'&&timerVoiceGuard559(t))||isMax539(t)||exactAction543(t)||vocabCheck503(t).keys.some(k=>isMaxWord541(k)||addedAction543(k)))||voiceStateSame539(a);}; const ptt = settings.micMode === 'ptt';
     r.lang = recognitionLang(); r.continuous = settings.micMode !== 'manual' && !tapPTT(); r.interimResults = ['continuous','wake'].includes(settings.micMode) || selectionContext518() || tapPTT() || (settings.instant438!==false && !ptt); r.maxAlternatives=5;
     r.onstart = () => { if (rec === r) { started490=true;continuousFailures=0; listening = true; if(!finishing)micStarted535(r); if(tapPTT()&&mic&&!tapDeadline)armTapWait(); if (finishing) try { r.stop(); } catch {} } };
     r.onspeechstart=()=>{if(rec===r){speechState539=voiceState539();speechPending543=true;finalSeen554=false;}if(rec===r&&tapPTT()&&mic)protectTapSpeech();if(rec===r&&settings.micMode==='wake')wakeTalking231=true;};
@@ -950,7 +950,7 @@ function startMic() {
     // No guessed transcript and no fixed cutoff while someone is speaking.
     r.onsoundstart=()=>{if(rec!==r)return;soundPending554=true;soundState554=voiceState539();finalSeen554=false;};
     function finalizePause554(){
-        if(rec!==r||stopRequested543||finalSeen554||settings.micMode!=='continuous'||settings.instant438===false||(speaking&&!barge464())||!s||s.end||s.wait||s.showdown221||!actor()||dialogStep||question||quickPending||training||standby428||!home230.hidden||document.querySelector('dialog[open]'))return;
+        if(rec!==r||stopRequested543||finalSeen554||settings.micMode!=='continuous'||settings.instant438===false||(speaking&&!barge464())||!s||s.end||s.wait||s.showdown221||(!actor()&&!s.manualNlh571)||dialogStep||question||quickPending||training||standby428||!home230.hidden||document.querySelector('dialog[open]'))return;
         if(!speechPending543){speechState539=soundState554||voiceState539();speechPending543=true;}
         stopRequested543=true;flushEcho554=speaking?vc239Norm(activeSpeech436?.text||''):'';
         try{r.stop();}catch{stopRequested543=false;flushEcho554='';}
@@ -1111,7 +1111,7 @@ function straddleNumber516(raw,values){const t=norm(String(raw)).replace(/[.!?]+
 function straddleSelection516(raw){if(!straddleReady491()||pending210||live443()||bound443)return null;const t=norm(String(raw)).replace(/[.!?]+$/,'').trim();if(/^(?:kein|ohne)(?: (?:strudel|straddle|studel))?$/.test(t))return {key:t.startsWith('kein')?'kein strudel':'ohne strudel',q:['strcancel']};return null;}
 // Selection-only recognition; do not call the poker amount parser or vocabulary filters.
 function selectionContext518(){return !training&&!standby428&&((dialogStep?.step==='choice218'&&$('choice216')?.open)||(straddleReady491()&&!pending210&&!live443()&&!bound443));}
-function instantSelection518(raw){const q=directSelection517(raw);if(!q||q.kind==='cancelChoice')return false;const t=norm(String(raw));if(q.kind==='choice'&&choiceState240?.kind!=='mode'&&!(choiceState240?.kind==='dealer'&&choiceNumber516(t.replace(/^(?:(?:dealer[ -]?position|position|platz)\s+)+/,''))!==null))return false;return !/[,.]\d|\b(?:punkt|komma|point|dot|halb|halber)\b/.test(t);}
+function instantSelection518(raw){const q=directSelection517(raw);if(!q||q.kind==='cancelChoice')return false;const t=norm(String(raw));if(q.kind==='choice'&&!['mode','mixedMode571','startmode571'].includes(choiceState240?.kind)&&!(choiceState240?.kind==='dealer'&&choiceNumber516(t.replace(/^(?:(?:dealer[ -]?position|position|platz)\s+)+/,''))!==null))return false;return !/[,.]\d|\b(?:punkt|komma|point|dot|halb|halber)\b/.test(t);}
 function directSelection517(raw){
  if(training||standby428)return null;
  const t=norm(String(raw)).replace(/[.!?]+$/,'').trim();
@@ -1362,7 +1362,7 @@ const command210=command;command=function(raw){const t=corrected(raw).replace(/[
 // Shared engine, alternate presentation.
 const oldNum210=num;num=function(t){const x=norm(t).replace(/\s+/g,' ');if(/^(halber|ein halber|fuenfzig klein|50 klein)$/.test(x))return .5;const m=x.match(/^(.+?)\s+halb$/);if(m){const v=oldNum210(m[1]);return v!==null&&Number.isInteger(v)?v+.5:null;}return oldNum210(t);};
 let compact210=localStorage.getItem('omahaView210')==='compact', session210=false, absent210=new Set(), pending210=null;
-const root210=document.createElement('section');root210.id='compact210';root210.innerHTML=`<div class="cHead"><div id="cMode"></div><button id="cMenu" aria-label="Menü">☰</button><div id="cCount"></div></div><nav id="cNav" hidden><button data-menu="settingsOpen">⚙ Einstellungen <span class="version216">V2.5.70</span></button><button data-menu="switch">▣ Spielansicht wechseln</button><button data-menu="rosterOpen">♧ Tischbelegung</button><button data-menu="geberOpen">♩ Geberprofile</button><button data-menu="newgame">⊕ Neues Spiel</button><button data-menu="close">Schließen</button></nav><div class="cHeader"><div id="cAbsent"></div><div><h2 id="cStreet"></h2><small>GESAMTPOT</small><h2 id="cPot"></h2></div><div id="cRight"></div></div><div id="cInfo"></div><div id="cBefore"></div><div class="cRow"><button id="cNext">FLOP</button><button id="cAll">ALL-IN</button></div><div class="cBig"><button id="cMax"><span class="potLine217">POT</span><span class="potLine217">RAISE</span><strong id="cMaxValue" class="potLine217"></strong></button><div><button id="cNew">Neue Hand</button><button id="cUndo">↶<br>Rückgängig</button></div></div><div class="cInput" id="cInput"><button id="cPad" aria-label="Zahlenpad">▦</button></div><div class="cRow" id="cBottom"><button id="cCall">CALL</button><button id="cFold">FOLD</button></div><div id="cStatus" role="status"></div>`;
+const root210=document.createElement('section');root210.id='compact210';root210.innerHTML=`<div class="cHead"><div id="cMode"></div><button id="cMenu" aria-label="Menü">☰</button><div id="cCount"></div></div><nav id="cNav" hidden><button data-menu="settingsOpen">⚙ Einstellungen <span class="version216">V2.5.71</span></button><button data-menu="switch">▣ Spielansicht wechseln</button><button data-menu="rosterOpen">♧ Tischbelegung</button><button data-menu="geberOpen">♩ Geberprofile</button><button data-menu="newgame">⊕ Neues Spiel</button><button data-menu="close">Schließen</button></nav><div class="cHeader"><div id="cAbsent"></div><div><h2 id="cStreet"></h2><small>GESAMTPOT</small><h2 id="cPot"></h2></div><div id="cRight"></div></div><div id="cInfo"></div><div id="cBefore"></div><div class="cRow"><button id="cNext">FLOP</button><button id="cAll">ALL-IN</button></div><div class="cBig"><button id="cMax"><span class="potLine217">POT</span><span class="potLine217">RAISE</span><strong id="cMaxValue" class="potLine217"></strong></button><div><button id="cNew">Neue Hand</button><button id="cUndo">↶<br>Rückgängig</button></div></div><div class="cInput" id="cInput"><button id="cPad" aria-label="Zahlenpad">▦</button></div><div class="cRow" id="cBottom"><button id="cCall">CALL</button><button id="cFold">FOLD</button></div><div id="cStatus" role="status"></div>`;
 $('gameView').before(root210);const mic210=$('mic'),cmd210=$('cmd'),micHome210=mic210.parentNode,cmdHome210=cmd210.parentNode;
 const css210=document.createElement('style');css210.textContent=`#compact210{background:#101210;color:#D0D6D2;padding:12px;border-radius:12px}#compact210[hidden],#cNav[hidden]{display:none!important}#compact210 button{color:#D0D6D2;background:#414541;border:0;border-radius:7px;min-height:44px;font-weight:bold}#compact210 h2{margin:0;color:#D0D6D2;font-size:1.55rem}#compact210 .cHead,#compact210 .cHeader{display:grid;grid-template-columns:1fr 2fr 1fr;gap:4px;text-align:center;align-items:start}#cMode,#cAbsent{text-align:left}#cMode{color:#509eff;font-weight:bold;font-size:1.3rem}#cCount,#cRight{text-align:right}#cCount{font-size:1.3rem;font-weight:bold}#cMenu{justify-self:center;min-height:32px!important;width:48px}#cNav{background:#292d29;padding:8px;border-radius:8px;margin:8px 0}#cNav button{display:block;width:100%;text-align:left;background:transparent;border-bottom:1px solid #444;border-radius:0;padding:16px 8px}#cNav button:last-child{text-align:center;border:1px solid #666;border-radius:24px;margin-top:8px}#cAbsent button{display:block;min-height:22px;background:transparent;padding:0;font-size:.75rem;font-weight:normal}#cRight{font-size:.8rem}#cInfo{border-block:1px solid #343834;margin:10px 0;padding:6px 0}#cInfo div{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:bold;padding:3px 0}.cRow,.cInput{display:flex;gap:6px;margin-top:8px}.cRow button{flex:1;min-width:0}.cBig{display:grid;grid-template-columns:2fr 1fr;gap:6px;height:108px;margin-top:8px}.cBig>div{display:grid;grid-template-rows:1fr 2fr;gap:4px}.cBig>div button{min-height:0!important;padding:2px}#cMax{background:#d77a16!important;font-size:1.15rem}#cMaxValue{font-size:1.6rem}#cNew{background:#91df78!important;color:#102710!important}#cNext{background:#ffd600!important;color:#111!important}#cAll,#cFold{background:#b52828!important}#cCall{background:#238536!important}#compact210 #mic{background:#2165bb;font-size:.72rem;flex:1}#compact210 #mic.on{background:#238536}#cInput #cmd{flex:7;min-width:0;width:0}#cPad{flex:1;min-width:0;padding:0}#cBefore button{min-height:32px;margin:2px;padding:4px 8px}#cStatus{font-size:.8rem;color:#ffb66c}body.compact210 #gameView,body.compact210 #controls,body.compact210 #controlsToggle{display:none!important}body.compact210 #settle:not([hidden]){display:block}#pad210{background:#252925;color:white;width:min(92vw,420px)}#pad210::backdrop{background:#000a}#pad210 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pad210 button{min-height:60px;font-size:1.6rem;background:#414541;color:white}#pad210 output{display:block;text-align:right;font-size:2rem;padding:12px}#pad210 #padOK{width:100%;background:#238536;margin-top:8px}#pad210 .padFooter533{display:flex;gap:8px;margin-top:8px}#pad210 .padFooter533 button{flex:1;min-width:0;width:100%;font-size:clamp(16px,5vw,25px);min-height:clamp(42px,7dvh,60px);padding:4px}#pad210 #padMode533[hidden]{display:none!important}#pad210 #padMode533{background:#403435!important;color:#C47777!important}#pad210[data-mode533="allin"] #padMode533{background:#405B70!important;color:#D0D6D2!important}#pad210[data-mode533="allin"] #padOK{background:#403435!important;color:#C47777!important}#pad210[data-mode533="allin"] h2{color:#C47777!important}`;document.head.append(css210);
 function setView210(v){compact210=v;localStorage.setItem('omahaView210',v?'compact':'classic');document.body.classList.toggle('compact210',v);root210.hidden=!v;if(v){($('cMenu')||$('cFold')).before(mic210);$('cInput').prepend(cmd210);}else{micHome210.prepend(mic210);cmdHome210.prepend(cmd210);}render();}
@@ -1696,7 +1696,7 @@ const b230=(parent,label,fn,cls='')=>button224(parent,label,fn,cls);
 function page230(title){screen230=title;home230.hidden=false;document.body.classList.add('homeActive230');home230.replaceChildren();node224('h1',home230,title);return home230;}
 function leave230(){home230.hidden=true;document.body.classList.remove('homeActive230');view230=true;setView210(true);if(settings.micMode==='continuous'){unlock();mic=true;micUI();resumeRecognition();}}
 function back230(fn=dashboard230){b230(home230,'Zurück',fn,'gray230');}
-function dashboard230(){if(settings.micMode!=='continuous')cancelMic();const r=page230('Home Game');const row=node224('div',r,undefined,'eveningHome463');const resume=b230(row,'ABEND FORTSETZEN',resumeEvening463,'big230');resume.disabled=!s&&!loadLocal('omahaSession230',null)?.s;b230(row,'NEUER ABEND',newEvening463,'big230 plo242');b230(r,'⚙ Einstellungen',()=> $('settingsOpen').click(),'gray230');b230(r,'⚡ Schnelleinstellungen',()=>quickMenu230(true),'gray230');node224('small',r,'Home Game · V2.5.70');}
+function dashboard230(){if(settings.micMode!=='continuous')cancelMic();const r=page230('Home Game');const row=node224('div',r,undefined,'eveningHome463');const resume=b230(row,'ABEND FORTSETZEN',resumeEvening463,'big230');resume.disabled=!s&&!loadLocal('omahaSession230',null)?.s;b230(row,'NEUER ABEND',newEvening463,'big230 plo242');b230(r,'⚙ Einstellungen',()=> $('settingsOpen').click(),'gray230');b230(r,'⚡ Schnelleinstellungen',()=>quickMenu230(true),'gray230');node224('small',r,'Home Game · V2.5.71');}
 function cash230(){const r=page230('CashGame');for(const m of ['PLO','Bomb-Pot'])b230(r,m,()=>{mode230=m;view230=true;startPage230()},'big230 '+(m==='PLO'?'plo242':'bomb242'));back230();}
 function tournament230(){const r=page230('Turnier');for(const m of ['PLO','Turnier fortsetzen'])b230(r,m,()=>alert('Turnierverwaltung ist noch nicht verfügbar.'),'blue230 big230');back230();}
 function design230(){const r=page230('Design Ansicht'),row=node224('div',r,undefined,'pair230');for(const [v,l] of [[false,'Voll'],[true,'Kompakt']])b230(row,l,()=>{view230=v;startPage230()},'big230');back230(cash230);}
@@ -2203,13 +2203,13 @@ function vc239Run(raw){const m=vc239Match(raw);if(!m)return false;
 let choiceState240=null,ante240=5;
 function choice240(title,items,cols,fn,kind){choiceState240={items,kind};const ok=popup216(title,items,kind==='mode'?2:cols,v=>{choiceState240=null;fn(v);});if(kind==='mode'){$('choice216').classList.add('mode487');$('choice216').querySelectorAll('.choiceGrid216 button').forEach((b,i)=>b.textContent=['OMAHA','BOMB-POT'][i]);}return ok;}
 function modePopup240(fresh=false){if(fresh&&s)return modeDealer463();if(!s){max230=Math.max(3,roster.filter(x=>x.active).length||8);seatDraft230=roster.map(x=>x.playerId||'');return drawTable230();}return choice240('Modus',[{label:'Omaha',value:'PLO'},{label:'BombPot',value:'Bomb-Pot'}],2,m=>{mode230=m;const go=a=>{ante240=a;variant220='PLO';view230=true;setView210(true);startSession211(s.dealerSeat211||seat210(s.p[0]),false,m==='Bomb-Pot',a);};if(m==='Bomb-Pot')bombAsk230(go);else go(5);},'mode');}
-function choiceIndex240(t){const c=choiceState240;if(!c||!$('choice216')?.open)return -1;if(c.kind==='straddle92')return t==='ja'?0:t==='nein'?1:-1;if(c.kind==='register483'){const hits=c.items.map((x,i)=>({x,i})).filter(({x})=>[x.label,...(x.aliases||[])].some(a=>norm(a)===t));return hits.length===1?hits[0].i:-1;}if(c.kind==='mode')return /^(oma|omaha|plo)$/.test(t)?0:/^(verrueckt|bomb[ -]?pot)$/.test(t)?1:-1;if(c.kind==='ante')return anteIndex457(t);if(c.kind==='dealer'){const n=choiceNumber516(t.replace(/^(?:(?:dealer[ -]?position|position|platz)\s+)+/,''));const hits=c.items.map((x,i)=>({x,i})).filter(({x})=>norm(x.label)===t||(n!==null&&x.value===n)||(roster.find(r=>r.seat===x.value)?.aliases||'').split(',').some(a=>a&&norm(a)===t));return hits.length===1?hits[0].i:-1;}return c.items.findIndex(x=>norm(x.label)===t||x.value===pokerNumBase237(t.replace(/^platz /,'')));}
+function choiceIndex240(t){const c=choiceState240;if(!c||!$('choice216')?.open)return -1;if(c.kind==='straddle92')return t==='ja'?0:t==='nein'?1:-1;if(c.kind==='register483'){const hits=c.items.map((x,i)=>({x,i})).filter(({x})=>[x.label,...(x.aliases||[])].some(a=>norm(a)===t));return hits.length===1?hits[0].i:-1;}if(c.kind==='mixedMode571')return /^(oma|omaha|plo)$/.test(t)?0:/^(weiter|nlh|no limit holdem)$/.test(t)?1:-1;if(c.kind==='startmode571')return /^(oma|omaha|plo)$/.test(t)?0:/^(bomb[ -]?pot|verrueckt)$/.test(t)?1:/^(nlh|no limit holdem|weiter)$/.test(t)?2:-1;if(c.kind==='mode')return /^(oma|omaha|plo)$/.test(t)?0:/^(verrueckt|bomb[ -]?pot)$/.test(t)?1:-1;if(c.kind==='ante')return anteIndex457(t);if(c.kind==='dealer'){const n=choiceNumber516(t.replace(/^(?:(?:dealer[ -]?position|position|platz)\s+)+/,''));const hits=c.items.map((x,i)=>({x,i})).filter(({x})=>norm(x.label)===t||(n!==null&&x.value===n)||(roster.find(r=>r.seat===x.value)?.aliases||'').split(',').some(a=>a&&norm(a)===t));return hits.length===1?hits[0].i:-1;}return c.items.findIndex(x=>norm(x.label)===t||x.value===pokerNumBase237(t.replace(/^platz /,'')));}
 const potBase546=['max','auf max','auf pot','auf pott','auf port'];
 // Only exact, whole utterances qualify. Keep the existing stale-result protection.
 function potWords546(){return [...new Set([...potBase546,...vc239Parts(vc239Data.pot??'pot|raise pot').filter(w=>!phraseGroups415.some(([g,ws])=>g!=='RAISE POT'&&ws.includes(w))),...(vocab441.added['RAISE POT']||[])])];}
 function isMaxWord541(raw){return potWords546().includes(vc239Norm(raw));}
 function isMoment540(raw){const t=vc239Norm(raw);return /^(moment|mom ent|einen moment|moment mal)$/.test(t)||vc239Variants(vc239Defs.find(d=>d[1]==='moment')).includes(t);}
-function parse240(raw){const t=norm(String(raw)).replace(/[.!?]+$/,'').trim();if(choiceState240&&$('choice216')?.open)return choiceIndex240(t)>=0?['choice',choiceIndex240(t)]:null;if(dialogStep||question||training)return null;const a245=t.match(/^(.+?)[ ,]+(abwesend|anwesend|abmelden|anmelden)$/);if(a245)return ['attendance245',a245[1],a245[2]];if(isMoment540(raw))return ['moment'];if(t==='status')return ['status'];if(isMaxWord541(t))return ['max'];if(/^(alles|all[ -]?in)$/.test(t))return ['all'];const ai=t.match(/^(?:(?:auf|erhoehung)[ ,]+)?(?:alles|all[ -]?in)[ ,]+(.+)$/);if(ai)return ['allamount',ai[1].replace(/^(?:mit|auf|fuer)\s+/, '')];if(t==='modus')return ['mode'];if(t==='neues spiel')return ['game'];let m=t.match(/^(?:auf|erhoehung)[ ,]+(.+)$/);if(m)return /^(alles|all[ -]?in)$/.test(m[1])?['all']:['raise',m[1]];m=t.match(/^position[ ,]+(.+)$/);if(m)return ['position',m[1]];const str491=straddleCommand491(t);if(str491)return straddleReady491()?str491:null;m=t.match(/^(?:neue hand|neue handys|naechste hand)(?:[ ,]+(.*))?$/);if(m){let tail=m[1]||'',n=null,seat=null;const count=tail.match(/^([^ ,]+) spieler(?:[ ,]+|$)/);if(count){n=pokerNumBase237(count[1]);tail=tail.slice(count[0].length);}if(tail){const p=tail.match(/^position[ ,]+(.+)$/);if(!p)return null;seat=p[1];}return ['new',n,seat];}return null;}
+function parse240(raw){const t=norm(String(raw)).replace(/[.!?]+$/,'').trim();if(choiceState240&&$('choice216')?.open)return choiceIndex240(t)>=0?['choice',choiceIndex240(t)]:null;if(dialogStep||question||training)return null;const a245=t.match(/^(.+?)[ ,]+(abwesend|anwesend|abmelden|anmelden)$/);if(a245)return ['attendance245',a245[1],a245[2]];if(isMoment540(raw))return ['moment'];if(t==='status')return ['status'];if(isMaxWord541(t))return ['max'];if(/^(alles|all[ -]?in)$/.test(t))return ['all'];const ai=t.match(/^(?:(?:auf|erhoehung)[ ,]+)?(?:alles|all[ -]?in)[ ,]+(.+)$/);if(ai)return ['allamount',ai[1].replace(/^(?:mit|auf|fuer)\s+/, '')];if(t==='modus')return ['mode'];if(t==='neues spiel')return ['game'];let m=t.match(/^(?:auf|erhoehung)[ ,]+(.+)$/);if(m)return /^(alles|all[ -]?in)$/.test(m[1])?['all']:['raise',m[1]];m=t.match(/^position[ ,]+(?:auf[ ,]+(?=platz\s))?(.+)$/);if(m)return ['position',m[1]];const str491=straddleCommand491(t);if(str491)return straddleReady491()?str491:null;m=t.match(/^(?:neue hand|neue handys|naechste hand)(?:[ ,]+(.*))?$/);if(m){let tail=m[1]||'',n=null,seat=null;const count=tail.match(/^([^ ,]+) spieler(?:[ ,]+|$)/);if(count){n=pokerNumBase237(count[1]);tail=tail.slice(count[0].length);}if(tail){const p=tail.match(/^position[ ,]+(.+)$/);if(!p)return null;seat=p[1];}return ['new',n,seat];}return null;}
 function amount240(raw,type){const t=norm(String(raw)).trim().replace(/^(\d+)\s*:\s*(\d{2})(?:\s*uhr)?$/,'$1,$2').replace(/^(\d+)\s*uhr\s*(\d{2})$/,'$1,$2').replace(/^(\d+)\s*uhr$/,'$1');/* Explizite halbe Einheit, keine 50-Euro-Alternative. */if(/^(?:050|(?:null|0)\s+(?:50|fuenfzig))$/.test(t))return 0.5;let m=t.match(/^(.+?)\s+(?:fuenfzig|50|halb)$/);if(m&&!/hundert|tausend/.test(t)){const n=pokerNumBase237(m[1]);if(Number.isInteger(n)&&n>=0&&n<100)return n+.5;}const n=pokerNumBase237(t);if(type==='allin'){
  // A short all-in is not subject to the minimum raise. Preserve whole two-digit amounts.
  // Retain the existing compact 350 -> 3.50 fallback only for an out-of-range compact transcript.
@@ -2248,7 +2248,7 @@ const phraseKey415='omahaPhrase415';let phraseFlags415=loadLocal(phraseKey415,{}
 if(!localStorage.getItem('omahaStraddle494')){if(!Object.hasOwn(phraseFlags415,'strudel [betrag]'))phraseFlags415['strudel [betrag]']=true;delete phraseFlags415['strudel auf [betrag]'];delete phraseFlags415['strudel 1'];saveLocal(phraseKey415,phraseFlags415);localStorage.setItem('omahaStraddle494','1');}
 if(!localStorage.getItem('omahaStraddle495')){if(!Object.hasOwn(phraseFlags415,'mit [betrag]'))phraseFlags415['mit [betrag]']=true;saveLocal(phraseKey415,phraseFlags415);localStorage.setItem('omahaStraddle495','1');}
 const vocab441=loadLocal('omahaVocab441',{added:{},deleted:[]});
- // V2.5.70: Time and Zeit default to both recognition switches on, once per installation.
+ // V2.5.71: Time and Zeit default to both recognition switches on, once per installation.
  if(!localStorage.getItem('omahaTimeVocab567')){for(const w of ['time','zeit']){phraseFlags415[w]=true;instantFlags440[w]=true;}vocab441.deleted=vocab441.deleted.filter(w=>!['time','zeit'].includes(w));saveLocal(phraseKey415,phraseFlags415);saveLocal(instantKey440,instantFlags440);saveLocal('omahaVocab441',vocab441);localStorage.setItem('omahaTimeVocab567','1');}
  // V2.5.60: user requested both Bitte switches on. Migrate once, then honor saved choices.
  if(!localStorage.getItem('omahaBitteTimer560')){phraseFlags415.bitte=true;instantFlags440.bitte=true;vocab441.deleted=vocab441.deleted.filter(w=>w!=='bitte');saveLocal(phraseKey415,phraseFlags415);saveLocal(instantKey440,instantFlags440);saveLocal('omahaVocab441',vocab441);localStorage.setItem('omahaBitteTimer560','1');}
@@ -2535,8 +2535,8 @@ const attendance462=attendance210;attendance210=function(...a){const result=atte
 const change462=change245;change245=function(raw,op,...a){const result=change462(raw,op,...a);if(result===true){if(op==='anmelden')restoreAbsent462();else rememberAbsent462();}return result;};
 restoreAbsent462();
 
-function resumeEvening463(){if(!s){const saved=loadLocal('omahaSession230',null);if(!saved?.s)return;s=saved.s;h=saved.h||[];redoStack223=saved.redo||[];absent210=new Set(saved.abs||[]);restoreAbsent462();page211=saved.page||0;session210=true;pending210=null;}if(s.nlh220)return modeDealer463();mode230=s.bomb?'Bomb-Pot':'PLO';variant220='PLO';leave230();}
-function newEvening463(){saveLocal('omahaTimeCards568',{});saveLocal('omahaCardClock568',null);absent210.clear();saveLocal('omahaAbsent462',[]);queued245.length=0;const l=ledger448();saveLocal('omahaEvening448',{hands:{},skip:[...new Set([...(l.skip||[]),...Object.keys(l.hands||{}),...(s?.eveningId448?[s.eveningId448]:[])])]});saveLocal('omahaSession230',null);s=null;h=[];page211=0;session210=false;pending210=null;queue443=null;bound443=null;redoStack223.length=0;max230=Math.max(3,roster.filter(x=>x.active).length||8);seatDraft230=roster.map(x=>x.playerId||'');drawTable230();}
+function resumeEvening463(){if(!s){const saved=loadLocal('omahaSession230',null);if(!saved?.s)return;s=saved.s;h=saved.h||[];redoStack223=saved.redo||[];absent210=new Set(saved.abs||[]);restoreAbsent462();page211=saved.page||0;session210=true;pending210=null;}if(s.manualNlh571){mode230='NLH';variant220='NLH';leave230();return;}if(s.nlh220)return modeDealer463();mode230=s.bomb?'Bomb-Pot':'PLO';variant220='PLO';leave230();}
+function newEvening463(){window.resetMixed571?.();saveLocal('omahaTimeCards568',{});saveLocal('omahaCardClock568',null);absent210.clear();saveLocal('omahaAbsent462',[]);queued245.length=0;const l=ledger448();saveLocal('omahaEvening448',{hands:{},skip:[...new Set([...(l.skip||[]),...Object.keys(l.hands||{}),...(s?.eveningId448?[s.eveningId448]:[])])]});saveLocal('omahaSession230',null);s=null;h=[];page211=0;session210=false;pending210=null;queue443=null;bound443=null;redoStack223.length=0;max230=Math.max(3,roster.filter(x=>x.active).length||8);seatDraft230=roster.map(x=>x.playerId||'');drawTable230();}
 function modeDealer463(){const list=settings.tableNames?sessionList211():roster.filter(r=>r.active&&!absent210.has(r.seat));if(list.length<3)return error('Mindestens drei anwesende Spieler erforderlich.');return choice240('Modus',[{label:'Omaha',value:'PLO'},{label:'BombPot',value:'Bomb-Pot'}],2,m=>{mode230=m;const go=a=>{ante240=a;choice240('Dealer-Position',list.map(r=>({label:r.name||'Platz '+r.seat,value:r.seat})),3,seat=>{variant220='PLO';view230=true;if(startSession211(seat,false,m==='Bomb-Pot',a,0,false))leave230();},'dealer');};if(m==='Bomb-Pot')bombAsk230(go);else go(5);},'mode');}
 const display463=$('displayDialog');select210.hidden=true;select210.style.display='none';display463.querySelector('h2').textContent='Anzeige & Design';
 function section463(title){const d=document.createElement('details');d.className='design463';const sm=document.createElement('summary');sm.textContent=title;d.append(sm);return d;}
@@ -2547,7 +2547,7 @@ function barge464(){return loadLocal('omahaBarge464',false)===true&&settings.mic
 function acceptBarge464(raw){if(!barge464()||blocked441(raw))return false;const t=norm(raw).trim();if(!t)return false;const spoken=norm(activeSpeech436?.text||'');if(spoken&&(' '+spoken+' ').includes(' '+t+' '))return false;if(undoWord452(raw))return !!actor()&&!s.wait&&!s.showdown221&&strictAccept(raw)&&(h.length>0||!!live443());const q=route241(raw);if(!q||!strictAccept(raw))return false;const p=actor();if(!p||s.wait||s.showdown221)return false;if(q[0]==='action'){const a=q[1];if(a==='check'&&s.high>p.bet)return false;if(a==='call'&&s.high<=p.bet)return false;return true;}if(q[0]==='raise'||q[0]==='allamount'){const v=amount240(q[1],q[0]==='raise'?'raise':'allin');return v!==null&&valid(v)&&v>p.bet;}return ['all','max','multi'].includes(q[0]);}
 function interrupt464(){speechQueue=[];if(cancelSpeech436)cancelSpeech436();clearTimeout(speechTimer);activeSpeech436=null;cancelSpeech436=null;speaking=false;try{window.speechSynthesis.cancel();}catch{} }
 
-function bookEvening465(){if(!s)return;const id=s.eveningId448??(s.eveningId448=newHandId448());const l=ledger448();if(l.skip.includes(id))return;let entry=null;if(s.end&&!s.wait){const out=pots().out;const result=finalShares414(out,dealAllowed211()?s.deal211:0);if(result.open<=1e-8)entry={rows:handRows448(result.pay),tip:result.tip,mode:s.bomb?'bomb':'omaha'};}if(entry===null&&!Object.hasOwn(l.hands,id))return;if(entry!==null&&JSON.stringify(l.hands[id])===JSON.stringify(entry))return;if(entry===null)delete l.hands[id];else l.hands[id]=entry;try{saveLocal('omahaEvening448',l);}catch(e){console.warn('Abendauswertung konnte nicht gespeichert werden',e);}}
+function bookEvening465(){if(!s||s.manualNlh571)return;const id=s.eveningId448??(s.eveningId448=newHandId448());const l=ledger448();if(l.skip.includes(id))return;let entry=null;if(s.end&&!s.wait){const out=pots().out;const result=finalShares414(out,dealAllowed211()?s.deal211:0);if(result.open<=1e-8)entry={rows:handRows448(result.pay),tip:result.tip,mode:s.bomb?'bomb':'omaha'};}if(entry===null&&!Object.hasOwn(l.hands,id))return;if(entry!==null&&JSON.stringify(l.hands[id])===JSON.stringify(entry))return;if(entry===null)delete l.hands[id];else l.hands[id]=entry;try{saveLocal('omahaEvening448',l);}catch(e){console.warn('Abendauswertung konnte nicht gespeichert werden',e);}}
 const render465=render;render=function(){bookEvening465();return render465();};
 
 function endPot466(){return pots().out.reduce((sum,p)=>sum+p.v,0);}
@@ -2752,7 +2752,7 @@ for(const key of ['voiceCommand','executeVoice','command']){const old=key==='voi
 const allowed=vocabCheck503;vocabCheck503=function(raw){if(active())return {ok:false,keys:[]};if(route(raw)!==null)return {ok:true,keys:[]};return allowed(raw);};
 const strict=strictAccept;strictAccept=function(raw){return !active()&&(route(raw)!==null||strict(raw));};
 const start=startMic;startMic=function(){if(!active())return start();};const listen=listenOnce;listenOnce=function(){if(!active())return listen();};const sync=sync450;sync450=function(){if(!active())return sync();};const resume=resumeRecognition;resumeRecognition=function(){if(!active())return resume();};
-const shortcut=b230(settingsRoot230,'Rechner',()=>open());shortcut.id='calcOpen511';const nav=$('cNav');const navButton=b230(nav,'Rechner',()=>{nav.hidden=true;open();});nav.insertBefore(navButton,nav.lastElementChild);
+const shortcut=b230(settingsRoot230,'Rechner',()=>open());shortcut.id='calcOpen511';window.openCalc571=()=>open();const nav=$('cNav');const navButton=b230(nav,'Rechner',()=>{nav.hidden=true;open();});nav.insertBefore(navButton,nav.lastElementChild);
 // Shortcut opens directly, rather than opening settings and cancelling PTT first.
 })();
 </script><style>#calc511 .calcTwo512,#calc511 .calcThree512{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#calc511 .calcThree512{grid-template-columns:repeat(3,minmax(0,1fr))}#calc511 .calcThree512 button{min-width:0;min-height:64px;font-size:clamp(12px,3.8vw,18px);padding:4px; background:#25372F;border:1px solid currentColor}#calc511 .playerOne512{color:#829FB6}#calc511 .playerTwo512{color:#B5A16B}#calc511 .calcAmount511.playerOne512{border-color:#829FB6}#calc511 .calcAmount511.playerTwo512{border-color:#B5A16B}#calc511 .calcAmount511.playerOne512 strong,#calc511 .calcAmount511.playerTwo512 strong{color:inherit}#calc511 .calcTwo512 .calcAmount511{min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:88px;margin:0 0 8px}#calc511 .calcTwo512 .calcAmount511 strong{font-size:clamp(20px,7vw,32px)}#calc511 .calcLine512{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-items:center;font-variant-numeric:tabular-nums}#calc511 .boardLabel512{color:#D0D6D2;text-align:left}#calc511 .boardWinner512{text-align:center}#calc511 .boardValue512{text-align:right}#calc511 .continue512:not(:disabled){background:#538B70;color:#D0D6D2}#calc511 .calcFooter512 button{min-width:0;font-size:clamp(12px,4vw,18px);padding:6px;margin:4px 0;background:#354C40}#calc511 .calcFooter512.single512{grid-template-columns:1fr}#calc511 .currentBoard512 strong{color:#B5A16B;animation:boardPulse512 1.15s ease-in-out infinite}@keyframes boardPulse512{0%,100%{opacity:1}50%{opacity:.48}}@media(prefers-reduced-motion:reduce){#calc511 .currentBoard512 strong{animation:none}}</style><style>#calc511 .calcDivider513{border:0;border-top:1px solid #46584E;margin:10px 0 4px}#calc511 .calcSummary513{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums;padding:2px 0}#calc511 .calcDeal513 button{min-height:76px;margin:0;background:#405B70;color:#D0D6D2}#calc511 .calcDeal513 .calcChosen513{outline:2px solid #82B598;outline-offset:-2px}#calc511 .calcSmall520 button{background:#151F29;border:1px solid currentColor;min-height:58px}#calc511 .calcSmall520 .selected520{background:#354C40;outline:2px solid currentColor;outline-offset:-2px}#calc511 .settle520{background:#151F29;border:1px solid #65796C;border-radius:8px;padding:8px;margin:6px 0;text-align:center}#calc511 .settleLabels520{display:flex;justify-content:center;align-items:center;gap:8px;font-size:clamp(12px,4vw,18px);font-weight:700}#calc511 .settle520 strong{display:block;font-size:clamp(24px,8vw,36px);font-weight:400;font-variant-numeric:tabular-nums}#calc511 .potMove520{color:#82B598}#calc511[open]{display:flex;flex-direction:column}#calc511 .calcFooter512{margin-top:0;flex-shrink:0}#calc511 .calcDivider513:last-of-type{margin-top:auto}#calc511>*{flex-shrink:0}</style><style id="direct521Style">#settle .direct521{border-top:1px solid #65796C;margin:2px 0;padding:10px 0;color:#D0D6D2;text-align:left}#settle .direct521 h3{margin:0 0 6px;text-align:center;color:#A1B3C0;font-size:clamp(16px,4.6vw,23px)}#settle .direct521 small{display:block;color:#A1B3C0;font-size:11px;text-align:center;line-height:1.3}#settle .directBase521{font-size:11px;color:#A1B3C0;text-align:center;margin:6px 0}#settle .directRow521{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #46584E;font-size:clamp(12px,3.8vw,19px)}#settle .directFrom521{color:#B5A16B;font-weight:650;overflow-wrap:anywhere}#settle .directTo521{color:#829FB6;font-weight:650;overflow-wrap:anywhere}#settle .directRow521 strong{font-size:clamp(16px,5vw,25px);color:#D0D6D2;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}#settle .directPot521 .directFrom521,#settle .directDealer521 .directFrom521{color:#D0D6D2}#settle .directPot521 strong{color:#82B598}#settle .directDealer521 .directTo521{color:#A1B3C0}#settle .directRest521{display:flex;justify-content:space-between;color:#A1B3C0;margin-top:8px;font-size:14px}</style>
@@ -2865,8 +2865,8 @@ sync();
  }
  popup.addEventListener('close',()=>{context=null;resumeRecognition();});
  modeLabel.setAttribute('role','button');modeLabel.setAttribute('aria-label','Spielmodus wechseln');modeLabel.tabIndex=0;
- modeLabel.addEventListener('click',open558);
- modeLabel.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open558();}});
+ modeLabel.addEventListener('click',()=>typeof window.openMode571==='function'?window.openMode571():open558());
+ modeLabel.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(typeof window.openMode571==='function')window.openMode571();else open558();}});
 })();
 </script><style id="timerStyle559">
 #timerRules559{border-top:1px solid #46584E;margin-top:18px;padding-top:12px}
@@ -2876,18 +2876,18 @@ sync();
 #timerRules559 input{width:100%;max-width:110px;text-align:right}
 #timerRules559 label{display:flex;align-items:center;justify-content:space-between;margin:6px 0 14px}
 #timerRules559 small{display:block;color:#a6b1a9;margin:6px 0 9px}
-#compact210 #cInfo.timerHost559{position:relative}
+#compact210 :is(#cInfo,#nlhTime571).timerHost559{position:relative}
 /* Timer header: reserve a fixed top slot independent of player text. */
-#compact210 #cInfo.timerHost559:has(> .timerBadge560):not(.timerExpired559){padding-top:calc(34px + 1.1 * clamp(30px,5.5dvh,42px))!important}
-#compact210 #cInfo .timerLed559{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none;z-index:4;overflow:visible}
-#compact210 #cInfo .timerFold559{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:grid!important;place-items:center;pointer-events:auto;cursor:pointer;touch-action:manipulation;background:transparent!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important;color:#E85A5A!important;font-size:clamp(54px,18vw,108px)!important;font-weight:800!important;line-height:1!important;z-index:5}
-#compact210 #cInfo .timerBadge560{display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:center;flex:0 0 auto!important;min-width:clamp(56px,20vw,80px)!important;height:clamp(30px,5.5dvh,42px)!important;padding:0 8px!important;margin:0!important;background:#354C40!important;border:1px solid #65796C!important;border-radius:8px;box-sizing:border-box;font-size:clamp(19px,5.8vw,28px)!important;line-height:1!important;font-weight:750!important;font-variant-numeric:tabular-nums;cursor:default;pointer-events:auto;z-index:2;position:absolute!important;top:24px!important;left:50%!important;transform:translateX(-50%) scale(1.1)}
-/* V2.5.70: same size and top line as the centered countdown; independent right alignment. */
-#compact210 #cInfo .timerBadge560{width:clamp(56px,20vw,80px)!important}
-#compact210 #cInfo .timerCardBadge570{left:auto!important;right:14px!important;transform:scale(1.1)!important;background:#443C2D!important;border-color:#E5A044!important;color:#E5A044!important;cursor:pointer!important;touch-action:manipulation;z-index:3;white-space:nowrap;box-shadow:none!important}
-#compact210 #cInfo .timerCardBadge570[data-wide="1"]{font-size:clamp(14px,4.2vw,21px)!important;padding:0 2px!important}
-#compact210 #cInfo.timerExpired559 > :not(.timerFold559){visibility:hidden!important}
-#compact210 #cInfo.timerExpired559 .timerFold559{visibility:visible!important}
+#compact210 :is(#cInfo,#nlhTime571).timerHost559:has(> .timerBadge560):not(.timerExpired559){padding-top:calc(34px + 1.1 * clamp(30px,5.5dvh,42px))!important}
+#compact210 :is(#cInfo,#nlhTime571) .timerLed559{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none;z-index:4;overflow:visible}
+#compact210 :is(#cInfo,#nlhTime571) .timerFold559{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:grid!important;place-items:center;pointer-events:auto;cursor:pointer;touch-action:manipulation;background:transparent!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important;color:#E85A5A!important;font-size:clamp(54px,18vw,108px)!important;font-weight:800!important;line-height:1!important;z-index:5}
+#compact210 :is(#cInfo,#nlhTime571) .timerBadge560{display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:center;flex:0 0 auto!important;min-width:clamp(56px,20vw,80px)!important;height:clamp(30px,5.5dvh,42px)!important;padding:0 8px!important;margin:0!important;background:#354C40!important;border:1px solid #65796C!important;border-radius:8px;box-sizing:border-box;font-size:clamp(19px,5.8vw,28px)!important;line-height:1!important;font-weight:750!important;font-variant-numeric:tabular-nums;cursor:default;pointer-events:auto;z-index:2;position:absolute!important;top:24px!important;left:50%!important;transform:translateX(-50%) scale(1.1)}
+/* V2.5.71: same size and top line as the centered countdown; independent right alignment. */
+#compact210 :is(#cInfo,#nlhTime571) .timerBadge560{width:clamp(56px,20vw,80px)!important}
+#compact210 :is(#cInfo,#nlhTime571) .timerCardBadge570{left:auto!important;right:14px!important;transform:scale(1.1)!important;background:#443C2D!important;border-color:#E5A044!important;color:#E5A044!important;cursor:pointer!important;touch-action:manipulation;z-index:3;white-space:nowrap;box-shadow:none!important}
+#compact210 :is(#cInfo,#nlhTime571) .timerCardBadge570[data-wide="1"]{font-size:clamp(14px,4.2vw,21px)!important;padding:0 2px!important}
+#compact210 :is(#cInfo,#nlhTime571).timerExpired559 > :not(.timerFold559){visibility:hidden!important}
+#compact210 :is(#cInfo,#nlhTime571).timerExpired559 .timerFold559{visibility:visible!important}
 </style><script>
 (()=> {
  const panel=document.createElement('section');panel.id='timerRules559';
@@ -2922,12 +2922,12 @@ sync();
   }
   const result=oldSave?.call(this,e);sync559();return result;
  };
- const info=$('cInfo'),ns='http://www.w3.org/2000/svg',led=document.createElementNS(ns,'svg'),fold=document.createElement('button'),badge=document.createElement('span'),cardButton570=document.createElement('button');
+ let info=$('cInfo');const ns='http://www.w3.org/2000/svg',led=document.createElementNS(ns,'svg'),fold=document.createElement('button'),badge=document.createElement('span'),cardButton570=document.createElement('button');
  led.classList.add('timerLed559');led.setAttribute('aria-hidden','true');
  fold.type='button';fold.className='timerFold559';fold.textContent='FOLD';fold.setAttribute('aria-label','Fold bestätigen');badge.className='timerBadge560';badge.setAttribute('aria-label','Verbleibende Sekunden');cardButton570.type='button';cardButton570.className='timerBadge560 timerCardBadge570';
  const segments=Array.from({length:35},()=>{const p=document.createElementNS(ns,'path');p.setAttribute('fill','none');p.setAttribute('stroke-width','5');p.setAttribute('stroke-linecap','butt');p.setAttribute('pathLength','100');p.style.display='none';led.append(p);return p;});
  let hand=null,street=null,turn=null,mode='off',duration=0,baseDuration=0,phase='idle',armed=false,left=0,last=null,wasReady=false,frame=0,pathW=0,pathH=0;
- let cardQueue568=[],cardActive568=false,cardStarted570=0,cardCheckpoint568=0;
+ let cardQueue568=[],cardActive568=false,cardStarted570=0,cardCheckpoint568=0,cardOwner571=null;
  function cardLabel570(){return cardStarted570+'/'+(cardStarted570+cardQueue568.length);}
  function cardPlayerKey568(p){
   const seat=p.seat||p.id;if(!settings.tableNames)return 'seat:'+seat;
@@ -2938,33 +2938,34 @@ sync();
  function persistCardClock568(now=performance.now()){
   if(!cardQueue568.length&&!cardActive568)return;
   const key=cardSignature568();if(!key)return;
-  saveLocal('omahaCardClock568',{key,mode,queue:[...cardQueue568],active:cardActive568,started:cardStarted570,phase,left,duration,armed});cardCheckpoint568=now;
+  saveLocal('omahaCardClock568',{key,mode,queue:[...cardQueue568],active:cardActive568,started:cardStarted570,owner:cardOwner571,phase,left,duration,armed});cardCheckpoint568=now;
  }
- function clearCards568(){if(cardQueue568.length||cardActive568)saveLocal('omahaCardClock568',null);cardQueue568=[];cardActive568=false;cardStarted570=0;duration=baseDuration;}
+ function refundCards571(owner,n){if(!owner||!n)return;const used=loadLocal('omahaTimeCards568',{}),refund=Math.min(n,Math.max(0,Number(used[owner])||0));if(!refund)return;used[owner]-=refund;saveLocal('omahaTimeCards568',used);const prior=speechKind436;speechKind436=false;try{speak(refund+' Time-Karten wieder gutgeschrieben',true,settings.speechRate,0);}finally{speechKind436=prior;}}
+ function clearCards568(){const n=cardQueue568.length,owner=cardOwner571;if(n||cardActive568)saveLocal('omahaCardClock568',null);cardQueue568=[];cardActive568=false;cardStarted570=0;cardOwner571=null;duration=baseDuration;refundCards571(owner,n);}
  function restoreCards568(){
   const data=loadLocal('omahaCardClock568',null);if(!data)return;
-  if(data.key!==cardSignature568()||data.mode!==mode){if(s)saveLocal('omahaCardClock568',null);return;}
+  if(data.key!==cardSignature568()||data.mode!==mode){if(s){saveLocal('omahaCardClock568',null);refundCards571(data.owner,Array.isArray(data.queue)?data.queue.length:0);}return;}
   if(!Array.isArray(data.queue)||!data.queue.every(validSecs559)||typeof data.active!=='boolean'||!validSecs559(data.duration)||!['waiting','idle','running','expired'].includes(data.phase)||!Number.isFinite(data.left)||data.left<0||data.left>data.duration*1000)return;
-  cardQueue568=data.queue.slice();cardActive568=data.active;cardStarted570=data.active?(Number.isSafeInteger(data.started)&&data.started>=1?data.started:1):0;duration=data.duration;phase=data.phase;left=data.left;armed=!!data.armed;last=null;wasReady=false;
+  cardQueue568=data.queue.slice();cardOwner571=data.owner||(actor()?cardPlayerKey568(actor()):null);cardActive568=data.active;cardStarted570=data.active?(Number.isSafeInteger(data.started)&&data.started>=1?data.started:1):0;duration=data.duration;phase=data.phase;left=data.left;armed=!!data.armed;last=null;wasReady=false;
   // Do not replay beeps that elapsed before the browser was closed.
   warned561.clear();if(phase==='running')for(const mark of marks561)if(mark*1000>left)warned561.add(mark);
  }
  function nextCard568(){if(!cardQueue568.length)return false;cardActive568=true;cardStarted570++;duration=cardQueue568.shift();resetClock559('running');persistCardClock568();return true;}
  function useCard568(){
-  if(!ready559()||mode==='off')return false;
+  if(!ready559()||mode==='off')return false;if(!actor()){if(s?.manualNlh571)speak('Bitte Platz nennen',true,settings.speechRate,0);return false;}
   const key=cardPlayerKey568(actor()),used=loadLocal('omahaTimeCards568',{}),count=Number(used[key])||0;
   if(count>=cardLimit568(settings)){$('status').textContent='Alle Zeit Karten verbraucht';timerSpeak561('Alle Zeit Karten verbraucht',settings.speechRate);return true;}
-  used[key]=count+1;saveLocal('omahaTimeCards568',used);cardQueue568.push(cardDuration568(settings));
+  used[key]=count+1;saveLocal('omahaTimeCards568',used);cardOwner571=key;cardQueue568.push(cardDuration568(settings));
   if(phase==='expired')nextCard568();
   persistCardClock568();sync559();timerSpeak561('Zeitkarte gebucht',settings.speechRate);return true;
  }
  const green=[53,191,105],orange=[229,160,68],red=[224,77,77];
  const rgb=c=>'rgb('+c.map(Math.round).join(',')+')';
  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
- function game559(){return !!(s&&!s.end&&!s.wait&&!s.showdown221&&actor()&&actor().status==='active');}
+ function game559(){return !!(s&&!s.end&&!s.wait&&!s.showdown221&&(s.manualNlh571||actor()?.status==='active'));}
  function ready559(){return !!(game559()&&compact210&&!root210.hidden&&home230.hidden&&!document.hidden&&!standby428&&!dialogStep&&!question&&!training&&!quickPending&&!pending210&&!live443()&&!(bound443?.hand===s&&bound443.id===s.turn)&&!document.querySelector('dialog[open]'));}
  // The timer is UI-only; it never changes the pot or player state by itself.
- function config559(){const m=modeOf559(settings);return {m,d:m==='timer'?secsOf559(settings,'timerSeconds559',30):m==='time'?secsOf559(settings,'timeSeconds559',20):0};}
+ function config559(){if(s?.manualNlh571)return {m:'time',d:modeOf559(settings)==='timer'?secsOf559(settings,'timerSeconds559',30):secsOf559(settings,'timeSeconds559',20)};const m=modeOf559(settings);return {m,d:m==='timer'?secsOf559(settings,'timerSeconds559',30):m==='time'?secsOf559(settings,'timeSeconds559',20):0};}
  // V2.5.61: timer audio is separate from poker action feedback.
  const warned561=new Set(), marks561=[10,5,4,3,2,1,0];
  function resetClock559(p){phase=p;left=duration*1000;last=null;wasReady=false;warned561.clear();}
@@ -3024,7 +3025,7 @@ sync();
   for(let i=0;i<segments.length;i++){const p=segments[i],v=pieces[i];if(!v){p.style.display='none';continue;}const [a,b,color]=v;p.style.display='';p.setAttribute('stroke',rgb(color));p.setAttribute('stroke-dasharray',Math.min(progress-a,b-a+0.07)+' 100');p.setAttribute('stroke-dashoffset',String(-a));}
  }
  function sync559(now=performance.now()){
-  const cfg=config559(),changed=cfg.m!==mode||cfg.d!==baseDuration;mode=cfg.m;baseDuration=cfg.d;
+  const target=s?.manualNlh571?$('nlhTime571'):$('cInfo');if(target&&target!==info){detach559();info=target;pathW=pathH=0;}const cfg=config559(),changed=cfg.m!==mode||cfg.d!==baseDuration;mode=cfg.m;baseDuration=cfg.d;
   if(mode==='off'){clearCards568();hand=null;street=null;turn=null;armed=false;resetClock559('idle');detach559();if(frame){cancelAnimationFrame(frame);frame=0;}return;}
   if(changed||hand!==s||street!==s?.street){clearCards568();hand=s;street=s?.street;turn=s?.turn;armed=false;resetClock559(mode==='timer'?'waiting':'idle');if(game559())restoreCards568();}
   else if(turn!==s?.turn){
@@ -3073,7 +3074,7 @@ sync();
   if(phraseGroupsLive415().flatMap(g=>g[1]).some(w=>w!=='bitte'&&!words.includes(w)&&p.includes(' '+w+' ')))return null;return hits[0];
  }
  function intent559(raw){
-  const selected=modeOf559(settings);if(selected!=='off')sync559();if(!ready559())return null;
+  if(s?.manualNlh571)return null;const selected=modeOf559(settings);if(selected!=='off')sync559();if(!ready559())return null;
   const t=vc239Norm(raw);
   if(selected!=='off'&&cardMatch568(raw))return 'card';
   if(selected!=='off'&&phase==='expired'&&t==='weiter')return 'ignore';
@@ -3094,7 +3095,7 @@ sync();
    return true;
   }
   if(intent==='start'){armed=false;begin559();if(mode==='time')timerSpeak561('Time',settings.speechRate);sync559();return true;}
-  if(intent==='fold'){if(phase!=='expired'||!ready559())return false;return act('fold');}
+  if(intent==='fold'){if(phase!=='expired'||!ready559())return false;if(s?.manualNlh571)return window.nlhTimer571.stop();return act('fold');}
   return true;
  }
  // Contextual timer commands. Showdown „Weiter/Bitte“ and normal Fold vocabulary remain unchanged.
@@ -3106,18 +3107,326 @@ sync();
  const oldExec=executeVoice;executeVoice=function(raw){const i=intent559(raw);return i?execute559(i):oldExec(raw);};
  const oldCmd=command;command=function(raw){const i=intent559(raw);return i?execute559(i):oldCmd(raw);};
  // At timeout only a Fold can be booked; existing manual Fold remains an emergency fallback.
- const oldAct=act;act=function(type,...args){if(modeOf559(settings)!=='off'){sync559();if(phase==='expired'&&game559()&&compact210&&home230.hidden&&type!=='fold')return false;}return oldAct(type,...args);};
- const oldQuick=quickAsk;quickAsk=function(...args){if(modeOf559(settings)!=='off'){sync559();if(phase==='expired'&&game559()&&compact210&&home230.hidden)return false;}return oldQuick(...args);};
- info.addEventListener('click',e=>{if(modeOf559(settings)!=='off'){sync559();if(e.target===cardButton570||cardButton570.contains(e.target)){e.stopImmediatePropagation();e.preventDefault();if(ready559()&&(cardStarted570||cardQueue568.length))useCard568();return;}if(e.target===badge||badge.contains(e.target)){e.stopImmediatePropagation();e.preventDefault();return;}if(phase==='expired'){e.stopImmediatePropagation();e.preventDefault();if(fold.parentNode===info&&(e.target===fold||fold.contains(e.target)))execute559('fold');}}},true);
+ const oldAct=act;act=function(type,...args){if(s?.manualNlh571)return false;if(modeOf559(settings)!=='off'){sync559();if(phase==='expired'&&game559()&&compact210&&home230.hidden&&type!=='fold')return false;}return oldAct(type,...args);};
+ const oldQuick=quickAsk;quickAsk=function(...args){if(s?.manualNlh571)return false;if(modeOf559(settings)!=='off'){sync559();if(phase==='expired'&&game559()&&compact210&&home230.hidden)return false;}return oldQuick(...args);};
+ function timerClick571(e){if(config559().m!=='off'){sync559();if(e.target===cardButton570||cardButton570.contains(e.target)){e.stopImmediatePropagation();e.preventDefault();if(ready559()&&(cardStarted570||cardQueue568.length))useCard568();return;}if(e.target===badge||badge.contains(e.target)){e.stopImmediatePropagation();e.preventDefault();if(s?.manualNlh571)window.nlhTimer571.stop();return;}if(phase==='expired'){e.stopImmediatePropagation();e.preventDefault();if(fold.parentNode===info&&(e.target===fold||fold.contains(e.target)))execute559('fold');}}}
+ $('cInfo').addEventListener('click',timerClick571,true);
  const oldRender=render;render=function(...args){const result=oldRender(...args);sync559();return result;};
  // Recognition snapshots reject a late timer command from another player/street.
- window.timerStamp559=()=>modeOf559(settings)==='off'?null:mode+':'+(phase==='running'&&wasReady&&last!==null&&ready559()&&performance.now()-last>=left?'expired':phase);
+ window.timerStamp559=()=>config559().m==='off'?null:mode+':'+(phase==='running'&&wasReady&&last!==null&&ready559()&&performance.now()-last>=left?'expired':phase);
  window.timerCardVoiceGuard568=raw=>!!cardMatch568(raw);
  window.timerVoiceGuard559=raw=>!!cardMatch568(raw)||/\bbitte\b/.test(vc239Norm(raw))||!!timeMatch567(raw)||(modeOf559(settings)!=='off'&&vc239Norm(raw)==='weiter');
  document.addEventListener('visibilitychange',()=>{persistCardClock568();last=null;wasReady=false;sync559();});
  window.addEventListener('pagehide',()=>persistCardClock568());
+ window.finishCards571=()=>{clearCards568();phase='idle';last=null;wasReady=false;detach559();};
+ window.nlhTimer571={
+  attach(el){el.addEventListener('click',timerClick571,true);},
+  refresh(){sync559();},
+  phase(){return phase;}, seat(){return s?.manualNlh571?s.turn:null;},
+  start(seat=null){if(!s?.manualNlh571||!ready559())return false;sync559();
+   if(seat!==null&&!s.p.some(p=>p.id===seat))return false;
+   if(phase==='running'&&(seat===null||s.turn===seat))return true;
+   if(s.turn!==seat||phase==='expired'){clearCards568();s.turn=seat;actionRevision539++;sync559();}
+   begin559();if(mode==='time')timerSpeak561('Time',settings.speechRate);sync559();window.paintNlh571?.();return true;},
+  stop(){if(!s?.manualNlh571)return false;sync559();clearCards568();s.turn=null;actionRevision539++;phase='idle';last=null;wasReady=false;sync559();window.paintNlh571?.();return true;},
+  card(){if(!s?.manualNlh571)return false;sync559();if(!s.turn){speak('Bitte Platz nennen',true,settings.speechRate,0);return false;}return useCard568();},
+  timeMatch:timeMatch567,cardMatch:cardMatch568
+ };
  // When dialogs close, reattach a paused or expired display without restarting it.
  new MutationObserver(records=>{if(records.some(r=>r.target.tagName==='DIALOG'||r.target===home230||r.target===root210))sync559();}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open','hidden']});
  sync559();
+})();
+</script><style id="mixedStyle571">
+#mixedRules571{border-top:1px solid #46584E;margin:12px 0;padding-top:12px}
+#mixedRules571 h3{margin:0 0 8px;color:#91DF78;font-size:1.15rem}
+#mixedRules571 .mixedRow571{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;margin:10px 0}
+#mixedRules571 button{min-width:60px}
+#compact210.nlh571 > :not(#nlhView571):not(#cNav):not(#foot223):not(#bottomLine223){display:none!important}
+#compact210.nlh571 #foot223{display:grid!important}
+#compact210.nlh571.nlhFootHidden571 #foot223,#compact210.nlh571.nlhFootHidden571 #bottomLine223{display:none!important}
+#compact210.nlh571 #nlhView571{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;width:100%;box-sizing:border-box}
+#compact210 #nlhView571[hidden]{display:none!important}
+#nlhHeader571{display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;text-align:center;gap:4px;min-height:47px}
+#compact210 #nlhMode571,#compact210 #nlhDealer571{background:transparent!important;padding:4px!important;min-height:44px!important;border:0!important}
+#compact210 #nlhMode571{color:#82B598!important;text-align:left;font-size:22px}
+#compact210 #nlhDealer571{color:#FFF!important;line-height:1.15;font-size:clamp(16px,5vw,25px)}
+#nlhDealer571 small{display:block;color:#a1b3c0;font-size:12px;font-weight:600}
+#nlhCount571{font-size:22px;text-align:right;font-weight:700;color:white}
+#compact210 #nlhCalc571{display:grid!important;place-content:center;gap:5px;flex:1;min-height:clamp(125px,25dvh,230px)!important;width:100%;border:1px solid #65796C!important;border-radius:12px;background:#25372F!important;font-size:clamp(26px,8vw,40px);line-height:1.1;color:#82B598!important}
+#nlhCalc571 span{color:#A1B3C0}
+#nlhBlock571{display:flex;flex-direction:column;flex:1;min-height:0;border:1px solid #46584E;border-radius:12px;background:#26352F;padding:6px;gap:5px}
+#compact210 #nlhTime571{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:116px;flex:1;box-sizing:border-box;border-radius:10px;padding:4px}
+#compact210 #nlhTime571 #nlhStandby571{border:0!important;background:transparent!important;width:100%;min-height:100px!important;color:#82B598!important;font-size:clamp(25px,7vw,34px);line-height:1.12}
+#nlhStandby571 span{display:block;color:#A1B3C0}
+#nlhTime571.timerHost559 #nlhStandby571{display:none!important}
+#nlhTime571:not(.timerHost559) #nlhActive571{display:none!important}
+#nlhActive571{font-size:clamp(22px,6vw,32px);font-weight:750;color:#FFF;text-align:center}
+#compact210 #nlhTime571.timerHost559:has(> .timerBadge560):not(.timerExpired559){padding-top:calc(34px + 1.1 * clamp(30px,5.5dvh,42px))!important}
+#nlhSeats571{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#compact210 #nlhSeats571 button{min-width:0;min-height:clamp(35px,6dvh,52px)!important;padding:3px!important;line-height:1.08;background:#405B70!important;border:1px solid #65796C!important;font-size:clamp(17px,5vw,22px);color:white!important}
+#nlhSeats571 button small{display:block;font-size:10px;color:#B2C3CE}
+#compact210 #nlhSeats571 button.selected571{background:#443C2D!important;color:#E5A044!important;border-color:#E5A044!important}
+#compact210 #nlhSeats571 button:disabled{opacity:.3}
+#compact210 #nlhNew571{min-height:42px!important;flex:none;width:100%;font-size:19px;background:#538B70!important;color:white!important}
+#mode571{box-sizing:border-box;width:min(94vw,480px);max-width:94vw;background:#101513;color:#D0D6D2;border:1px solid #65796C;border-radius:14px;padding:14px}
+#mode571::backdrop{background:#0009}
+#mode571 button{display:block;width:100%;min-height:52px;margin:6px 0;background:#354C40;border:1px solid #65796C;border-radius:8px;color:#E3E9E5;font-size:20px;font-weight:700}
+#mode571 .plo571{background:#405B70}#mode571 .bomb571{background:#B5A16B;color:#101513}
+#mode571 .amounts571{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#mode571 .amounts571 button{margin:0;background:#B5A16B;color:#101513}
+</style><script>
+// V2.5.71 – independent NLH assistance and explicit dealer progression.
+(()=>{
+ const modeOfGame571=o=>['choice','orbit','standard'].includes(o?.gameMode571)?o.gameMode571:'off';
+ const panel=document.createElement('section');panel.id='mixedRules571';
+ panel.innerHTML='<h3>Spielmodus</h3>';
+ const gameChoices=[['choice',"Dealer’s Choice"],['orbit','Orbit Game'],['standard','Standard Game']];
+ for(const [key,label] of gameChoices){const row=document.createElement('div');row.className='mixedRow571';row.innerHTML='<b>'+label+'</b><button type="button" data-kind="'+key+'" data-on="1">AN</button><button type="button" data-kind="'+key+'" data-on="0">AUS</button>';panel.append(row);}
+ $('timerRules559').before(panel);
+ function paintRules571(){if(!draft)return;for(const b of panel.querySelectorAll('button')){const active=modeOfGame571(draft)===b.dataset.kind,on=b.dataset.on==='1'?active:!active;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));}}
+ panel.onclick=e=>{const b=e.target.closest('button[data-kind]');if(!draft||!b)return;if(b.dataset.on==='1')draft.gameMode571=b.dataset.kind;else if(modeOfGame571(draft)===b.dataset.kind)draft.gameMode571='off';paintRules571();};
+ const oldSettingsUI=settingsUI;settingsUI=function(...a){const ret=oldSettingsUI(...a);paintRules571();return ret;};
+ const oldGame=$('gameSettings').onclick;$('gameSettings').onclick=function(e){const ret=oldGame?.call(this,e);paintRules571();return ret;};
+ // Stable 9-seat ring: the number of registered/present players can change without altering the orbit.
+ const list571=()=>roster.filter(r=>r.active&&(!settings.tableNames||r.playerId||r.name)&&!absent210.has(r.seat)).slice().sort((a,b)=>a.seat-b.seat);
+ const seats571=()=>list571().map(r=>r.seat);
+ const nextSeat571=(seats,from)=>seats.find(x=>x>from)??seats[0];
+ const distance571=(a,b)=>((b-a+9)%9)||9;
+ const currentMode571=()=>s?.manualNlh571?'NLH':s?.bomb?'Bomb-Pot':'PLO';
+ const dealer571=()=>s?.dealerSeat211??s?.p?.[0]?.seat??s?.p?.[0]?.id??seats571()[0];
+ let plan571=loadLocal('omahaMixed571',null);
+ function savePlan571(p){plan571=p;saveLocal('omahaMixed571',p);}
+ function freshPlan571(kind,mode,seat){return {kind,mode,anchor:seat,travel:0,bonus:null};}
+ function expectedPlan571(mode=currentMode571(),seat=dealer571()){const kind=modeOfGame571(settings);return plan571?.kind===kind&&plan571.anchor?{...plan571}:freshPlan571(kind,mode==='Bomb-Pot'?'PLO':mode,seat);}
+ // Pure transition: bonus is handled outside; normal transitions count only physical dealer travel.
+ function advancePlan571(p,mode,from,seats,requested=null){
+  const next=requested??nextSeat571(seats,from);
+  if(p.kind==='standard'){
+   if(mode==='PLO'){const same=seats.includes(from)?from:nextSeat571(seats,from);return {mode:'NLH',seat:same,plan:{...p,mode:'NLH',anchor:from,travel:same===from?0:distance571(from,same),bonus:null}};}
+   const travel=p.travel+distance571(from,next),target=nextSeat571(seats,p.anchor);
+   if(next===target&&travel>=9+distance571(p.anchor,target))return {mode:'PLO',seat:next,plan:freshPlan571(p.kind,'PLO',next)};
+   return {mode:'NLH',seat:next,plan:{...p,mode:'NLH',travel,bonus:null}};
+  }
+  if(p.kind==='orbit'){
+   const travel=p.travel+distance571(from,next);
+   if(travel>=9){const m=mode==='PLO'?'NLH':'PLO';return {mode:m,seat:next,plan:freshPlan571(p.kind,m,next)};}
+   return {mode,seat:next,plan:{...p,mode,travel,bonus:null}};
+  }
+  return {mode,seat:next,plan:{...p,mode,bonus:null}};
+ }
+ function announceMode571(mode){speak('Modus Wechsel zu '+(mode==='NLH'?'No Limit Holdem':'Omaha'),true,settings.speechRate,0);}
+ // This state has no blinds, chip movements, or settlement; no NLH hand is entered into the Omaha ledger.
+ function nlhPlayers571(){return list571().map(r=>({id:r.seat,seat:r.seat,name:settings.tableNames?r.name:'',status:'active',bet:0,total:0,action:'',acted:false,at:null,change:[]}));}
+ function startNLH571(seat){
+  const seats=seats571();if(seats.length<3||!seats.includes(seat))return error('Dealer-Position nicht verfügbar.');
+  if(s?.manualNlh571)window.nlhTimer571.stop();
+  s={manualNlh571:true,nlh220:true,bomb:false,eveningId448:newHandId448(),dealerSeat211:seat,p:nlhPlayers571(),base:0,high:0,min:settings.bb,bb:settings.bb,street:0,turn:null,wait:false,end:false,winners:{},voluntary210:false};
+  h=[];redoStack223=[];pending210=null;queue443=null;bound443=null;quickPending=null;dialogStep=null;question=null;page211=0;session210=true;variant220='NLH';mode230='NLH';actionRevision539++;
+  leave230();return true;
+ }
+ function startMode571(mode,seat,p,ante=5,announce=false){
+  if(seats571().length<3)return error('Mindestens drei Spieler erforderlich.');
+  const oldMode=currentMode571(),oldPlan=plan571;
+  if(s?.manualNlh571){window.nlhTimer571.stop();if(mode!=='NLH'){s=null;h=[];redoStack223=[];}}
+  savePlan571(p);
+  let ok;
+  if(mode==='NLH')ok=startNLH571(seat);
+  else{
+   mode230=mode;variant220='PLO';ante240=ante;view230=true;
+   // The existing PLO/Bomb engine, its parser, and announcement settings stay intact.
+   ok=startSession211(seat,false,mode==='Bomb-Pot',ante,0,false);
+   if(ok)leave230();
+  }
+  if(!ok){savePlan571(oldPlan);return false;}
+  if(announce&&mode!==oldMode&&mode!=='Bomb-Pot')announceMode571(mode);
+  return true;
+ }
+ function choiceMode571(fn){
+  const items=[{label:'OMAHA',value:'PLO'},{label:'NLH',value:'NLH'}];
+  const ok=choice240('Omaha oder NLH?',items,2,fn,'mixedMode571');
+  if(ok){const buttons=$('choice216').querySelectorAll('.choiceGrid216 button');buttons[0].style.background='#405B70';buttons[1].style.background='#354C40';if(!settings.feedback)speak('Omaha oder No Limit Holdem?',true);}
+  return ok;
+ }
+ // Start of evening: scheduled games begin with Omaha. Off retains the previous choices plus NLH.
+ modeDealer463=function(){const list=list571();if(list.length<3)return error('Mindestens drei anwesende Spieler erforderlich.');const kind=modeOfGame571(settings);
+  const selectDealer=(m,ante=5,ask=false)=>choice240('Dealer-Position',list.map(r=>({label:r.name||'Platz '+r.seat,value:r.seat})),3,seat=>{
+   const begin=x=>startMode571(x,seat,freshPlan571(kind,x==='Bomb-Pot'?'PLO':x,seat),ante);
+   if(ask)choiceMode571(begin);else begin(m);
+  },'dealer');
+  if(kind==='standard'||kind==='orbit')return selectDealer('PLO');
+  if(kind==='choice')return selectDealer('PLO',5,true);
+  return choice240('Modus',[{label:'OMAHA',value:'PLO'},{label:'BOMB-POT',value:'Bomb-Pot'},{label:'NLH',value:'NLH'}],3,m=>m==='Bomb-Pot'?bombAsk230(a=>selectDealer(m,a)):selectDealer(m),'startmode571');
+ };
+ const oldNext=next230;
+ next230=function(seat=null,count=null){
+  if(!s)return oldNext(seat,count);
+  const mode=currentMode571(),kind=modeOfGame571(settings),p=expectedPlan571(mode);
+  // Off is the unchanged PLO/Bomb flow unless a standalone NLH or bonus is active.
+  if(kind==='off'&&mode!=='NLH'&&!p.bonus)return oldNext(seat,count);
+  if(mode!=='NLH'&&!s.end)return oldNext(seat,count); // preserve established Omaha Miss-Deal behavior
+  if(mode!=='NLH'&&!canNew481())return error('Bitte zuerst alle Pots abrechnen.');
+  if(mode!=='NLH')bookEvening465();else window.nlhTimer571.stop();
+  // Same deferred attendance changes as in the original next-hand path, before computing the next seat.
+  for(const q of queued245.splice(0))change245(...q,true);
+  if(count!==null&&!settings.tableNames){if(!Number.isInteger(count)||count<3||count>capacity245)return error('Spieleranzahl nicht möglich.');for(const r of roster)r.active=r.seat<=count;restoreAbsent462();persistRoster();}
+  const seats=seats571();if(seats.length<3)return error('Mindestens drei anwesende Spieler erforderlich.');
+  const from=dealer571();
+  if(p.bonus){const target=seats.includes(p.bonus.seat)?p.bonus.seat:nextSeat571(seats,p.bonus.seat);const ret=p.bonus.mode;return startMode571(ret,target,{...p,bonus:null},5,false);}
+  if(seat!==null&&!seats.includes(seat))return error('Dealer-Position nicht verfügbar.');
+  const step=advancePlan571(p,mode,from,seats,seat);
+  if(kind==='choice')return choiceMode571(m=>startMode571(m,step.seat,freshPlan571(kind,m,step.seat),5,false));
+  return startMode571(step.mode,step.seat,step.plan,5,true);
+ };
+ // The preexisting button captures next230 by a closure; use the same hold/confirmation for the NLH button.
+ const view=document.createElement('section');view.id='nlhView571';view.hidden=true;
+ view.innerHTML='<div id="nlhHeader571"><button type="button" id="nlhMode571">NLH</button><button type="button" id="nlhDealer571"><small>DEALER</small><span></span></button><div id="nlhCount571"></div></div><button type="button" id="nlhCalc571">NLH <span>RECHNER</span></button><div id="nlhBlock571"><div id="nlhTime571"><button type="button" id="nlhStandby571">TIME <span>STANDBY</span></button><div id="nlhActive571"></div></div><div id="nlhSeats571"></div></div><button type="button" id="nlhNew571">NEUE HAND</button>';
+ root210.insertBefore(view,$('foot223'));
+ window.nlhTimer571.attach($('nlhTime571'));
+ let footTimer=null;
+ function revealFoot571(){clearTimeout(footTimer);root210.classList.remove('nlhFootHidden571');footTimer=setTimeout(()=>{if(s?.manualNlh571)root210.classList.add('nlhFootHidden571');},5000);}
+ $('nlhDealer571').onclick=revealFoot571;
+ $('nlhCalc571').onclick=()=>window.openCalc571();
+ $('nlhStandby571').onclick=()=>window.nlhTimer571.start(null);
+ bindHold223($('nlhNew571'),'new',()=>next230());
+ function seatTap571(seat){const timer=window.nlhTimer571;if(timer.seat()===seat&&['running','expired'].includes(timer.phase()))return timer.card();return timer.start(seat);}
+ let seatMarkup='';
+ function paintNlh571(){
+  if(!s?.manualNlh571)return;
+  $('nlhDealer571').querySelector('span').textContent='PLATZ '+dealer571();$('nlhCount571').textContent=String(seats571().length);
+  $('nlhActive571').textContent=s.turn==null?'TIME':'PLATZ '+s.turn;
+  const seats=list571(),keys=seats.map(r=>r.seat).join(',')+':'+String(Number(settings.cardCount568??3)>0);
+  // Show real present seats, up to 8 per page. Ninth seat remains selectable by voice.
+  const grid=$('nlhSeats571');grid.hidden=!(Number(settings.cardCount568??3)>0);
+  if(keys!==seatMarkup){seatMarkup=keys;grid.replaceChildren();for(const r of seats.slice(0,8)){const b=document.createElement('button');b.type='button';b.dataset.seat=r.seat;b.innerHTML='<small>PLATZ</small>'+r.seat;b.onclick=()=>seatTap571(r.seat);grid.append(b);}}
+  for(const b of grid.children)b.classList.toggle('selected571',Number(b.dataset.seat)===s.turn);
+  persist230();
+ }
+ window.paintNlh571=paintNlh571;
+ const oldRender=render;render=function(...args){
+  const manual=!!s?.manualNlh571,was=root210.classList.contains('nlh571');
+  root210.classList.toggle('nlh571',manual);view.hidden=!manual;
+  if(!manual){if(was){clearTimeout(footTimer);root210.classList.remove('nlhFootHidden571');}return oldRender(...args);}
+  $('settle').hidden=true;
+  root210.classList.remove('autoFooterHidden552');if(!was)revealFoot571();
+  paintNlh571();window.nlhTimer571.refresh();return true;
+ };
+ // Mode selector: both alternatives are always available, with original Bomb-Pot amount presets.
+ const popup=document.createElement('dialog');popup.id='mode571';document.body.append(popup);
+ let modalHand=null;
+ function allowSwitch571(){return !!(s&&compact210&&!root210.hidden&&home230.hidden&&!standby428&&!dialogStep&&!question&&!training&&!quickPending&&!pending210&&!live443()&&!(bound443?.hand===s&&bound443.id===s.turn)&&!s.wait&&!s.showdown221);}
+ function commitMode571(target,ante=5,chosenSeat=null){
+  if(!allowSwitch571()||s!==modalHand)return popup.close();
+  const old=currentMode571(),seat=dealer571(),kind=modeOfGame571(settings),p=expectedPlan571(old,seat);
+  if(target===old)return popup.close();
+  if(old!=='NLH'&&s.end&&!canNew481()){popup.close();return error('Bitte zuerst alle Pots abrechnen.');}
+  if(old!=='NLH'&&!s.end&&!before210()&&!confirm('Laufende Hand verwerfen und Spielmodus wechseln?'))return;
+  if(old!=='NLH'&&s.end)bookEvening465();
+  const seats=seats571();if(seats.length<3)return;
+  popup.close();
+  const actualSeat=seats.includes(chosenSeat)?chosenSeat:seats.includes(seat)?seat:nextSeat571(seats,seat);
+  if(target==='Bomb-Pot'){
+   // In the three game variants, and when coming from NLH, Bomb-Pot is a bonus at this seat.
+   const bonus=kind!=='off'||old==='NLH'?{mode:old,seat:actualSeat}:null;
+   return startMode571(target,actualSeat,{...p,bonus},ante);
+  }
+  if(old==='Bomb-Pot'&&p.bonus&&p.bonus.mode===target)return startMode571(target,actualSeat,{...p,bonus:null},5);
+  return startMode571(target,actualSeat,freshPlan571(kind,target,actualSeat));
+ }
+ function openMode571(){
+  if(!allowSwitch571()||document.querySelector('dialog[open]'))return;
+  modalHand=s;popup.replaceChildren();const cur=currentMode571();
+  function button(label,cls,fn,parent=popup){const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=fn;parent.append(b);return b;}
+  for(const m of ['PLO','NLH','Bomb-Pot'].filter(m=>m!==cur)){
+   if(m==='Bomb-Pot'){if(!settings.bomb)continue;const label=document.createElement('h3');label.textContent='BOMB-POT';label.style.textAlign='center';label.style.color='#B5A16B';popup.append(label);
+    const amounts=document.createElement('div');amounts.className='amounts571';popup.append(amounts);for(const a of quickAntes())button(fmt(a),'bomb571',()=>commitMode571(m,a),amounts);
+   }else if(cur==='Bomb-Pot'&&m==='PLO'&&modeOfGame571(settings)==='off'&&!expectedPlan571(cur).bonus){
+    button('OMAHA','plo571',()=>{popup.replaceChildren();const title=document.createElement('h3');title.textContent='Dealer-Position';popup.append(title);const grid=document.createElement('div');grid.className='amounts571';popup.append(grid);for(const r of list571())button('PLATZ '+r.seat,'plo571',()=>commitMode571('PLO',5,r.seat),grid);button('ZURÜCK','',()=>popup.close());});
+   }else button(m==='PLO'?'OMAHA':'NLH',m==='PLO'?'plo571':'',()=>commitMode571(m));
+  }
+  button('ZURÜCK','',()=>popup.close());pauseMainMic();popup.showModal();
+ }
+ window.openMode571=openMode571;$('nlhMode571').onclick=openMode571;popup.addEventListener('close',()=>{modalHand=null;resumeRecognition();});
+ // Context-only recognition: existing dictionaries and flags, never run the amount parser for NLH actions.
+ const actionGroups=new Set(['CALL','CHECK','FOLD','ALL-IN']);
+ function nlhAction571(raw){
+  const t=vc239Norm(raw),groups=phraseGroupsLive415().filter(g=>actionGroups.has(g[0]));
+  const isAction=w=>groups.some(g=>g[1].includes(w))||['call','check','fold','alles','all-in','all in','allin'].includes(phraseCanonical415(w));
+  if(vocabWords503().includes(t)&&!vocab441.deleted.includes(t)&&isAction(t))return t;
+  const policy=vocabPolicy503(raw,vocabWords503(),vocab441.deleted,phraseFlags415);
+  if(!policy.ok||policy.keys.length!==1)return null;
+  const key=policy.keys[0],rest=t.replace(key,' ');if(/\b(?:nicht|kein|keine|keinen|nie|niemals|unbezahlt)\b/.test(rest))return null;return isAction(key)?key:null;
+ }
+ function nlhContext571(){return !!(s?.manualNlh571&&!root210.hidden&&home230.hidden&&!standby428&&!training&&!dialogStep&&!question&&!quickPending&&!document.querySelector('dialog[open]'));}
+ function nlhRoute571(raw){
+  if(!nlhContext571())return null;
+  const t=vc239Norm(raw);
+  if(vocab441.deleted.includes(t))return null;
+  if(/^(neue hand|naechste hand|new hand)$/.test(t))return {kind:'new',key:'neue hand'};
+  if(t==='neues spiel')return {kind:'game',key:t};
+  if(t==='rechner')return {kind:'calc',key:t};
+  if(t==='stopp'||t==='stop')return {kind:'stop',key:t};
+  if(t==='modus')return {kind:'mode',key:t};
+  let m=t.match(/^platz\s+([^ ,]+)[ ,]+(.+)$/);
+  if(m){const seat=choiceNumber516(m[1]),key=window.nlhTimer571.timeMatch(m[2]);if(key&&seats571().includes(seat))return {kind:'time',key,seat};}
+  m=t.match(/^position(?:\s+auf)?\s+platz\s+(.+)$/);
+  if(m){const seat=choiceNumber516(m[1]);if(seats571().includes(seat)&&!vocab441.deleted.includes('position'))return {kind:'position',key:'position',seat};}
+  m=t.match(/^(.+?)[ ,]+(abwesend|anwesend|abmelden|anmelden)$/);
+  if(m){const pol=vocabPolicy503(raw,vocabWords503(),vocab441.deleted,phraseFlags415);if(pol.ok)return {kind:'attendance',key:m[2],name:m[1],op:m[2]};}
+  const time=window.nlhTimer571.timeMatch(raw);if(time)return {kind:'time',key:time,seat:null};
+  const card=window.nlhTimer571.cardMatch(raw);if(card)return {kind:'card',key:card};
+  const action=nlhAction571(raw);if(action)return {kind:'stop',key:action};
+  return null;
+ }
+ function correctDealer571(seat){
+  if(seat===dealer571())return true;const p=expectedPlan571('NLH'),from=dealer571();
+  window.nlhTimer571.stop();
+  if(['standard','orbit'].includes(p.kind)){const step=advancePlan571(p,'NLH',from,seats571(),seat);if(step.mode!=='NLH')return startMode571(step.mode,seat,step.plan,5,true);savePlan571(step.plan);}
+  s.dealerSeat211=seat;actionRevision539++;paintNlh571();return true;
+ }
+ function nlhExec571(q){
+  if(!q||!nlhContext571())return false;
+  switch(q.kind){
+   case 'time':return window.nlhTimer571.start(q.seat);
+   case 'card':return window.nlhTimer571.card();
+   case 'stop':return window.nlhTimer571.stop();
+   case 'new':return next230();
+   case 'game':return modeDealer463();
+   case 'calc':return window.openCalc571();
+   case 'mode':return openMode571();
+   case 'position':return correctDealer571(q.seat);
+   case 'attendance':{
+    const apply=(name,op)=>{const ok=change245(name,op,true);if(ok){if(s.turn!=null&&!seats571().includes(s.turn))window.nlhTimer571.stop();s.p=nlhPlayers571();if(!seats571().includes(dealer571()))correctDealer571(nextSeat571(seats571(),dealer571()));rememberAbsent462();paintNlh571();}return ok;};
+    const m=q.name.match(/^platz\s+(.+)$/);
+    if(q.op==='anmelden'&&settings.tableNames&&m){const seat=choiceNumber516(m[1]),r=roster.find(x=>x.seat===seat);if(!r||seat>capacity245||r.active&&r.playerId)return error('Platz nicht verfügbar.');const items=playersDB.filter(p=>!roster.some(x=>x.active&&x.playerId===p.id)).map(p=>({label:p.name,value:p.id,aliases:[...(p.aliases||[]),p.speech].filter(Boolean)}));if(!items.length)return error('Keine Spieler verfügbar.');return choice240('Wer sitzt auf Platz '+seat+'?',items,3,id=>{const p=playersDB.find(x=>x.id===id);if(p)apply(p.name+' Platz '+seat,'anmelden');},'register483');}
+    return apply(q.name,q.op);
+   }
+  }
+  return false;
+ }
+ // All existing vocabulary and delay switches remain unmodified. Only this view dispatches new contextual commands.
+ const oldVocab=vocabCheck503;vocabCheck503=function(raw){if(nlhContext571()){const q=nlhRoute571(raw);return {ok:!!q,keys:q?[q.key]:[]};}return oldVocab(raw);};
+ const oldStrict=strictAccept;strictAccept=function(raw){return nlhContext571()?!!nlhRoute571(raw):oldStrict(raw);};
+ const oldShort=instantShort438;instantShort438=function(raw){if(nlhContext571()){const q=nlhRoute571(raw);return !!q&&settings.instant438!==false&&instantOn440(q.key);}return oldShort(raw);};
+ const oldFinal=instantFinal438;instantFinal438=function(raw){if(nlhContext571()){const q=nlhRoute571(raw);return !!q&&settings.instant438!==false&&instantOn440(q.key);}return oldFinal(raw);};
+ const oldVoice=voiceCommand;voiceCommand=function(raw){if(!nlhContext571())return oldVoice(raw);const q=nlhRoute571(raw);if(!q)return;$('heard').textContent=raw;$('cmd').value=raw;const delay=Number(settings.commandDelay)||0;
+  if(instantFinal438(raw)||!delay)return nlhExec571(q);
+  const state=voiceState539();commandQueue=commandQueue.then(()=>new Promise(resolve=>setTimeout(()=>{try{if(voiceStateSame539(state)&&nlhContext571())nlhExec571(nlhRoute571(raw));}finally{resolve();}},delay)));
+ };
+ const oldExec=executeVoice;executeVoice=function(raw){if(nlhContext571())return nlhExec571(nlhRoute571(raw));return oldExec(raw);};
+ const oldCmd=command;command=function(raw){if(nlhContext571())return nlhExec571(nlhRoute571(raw));return oldCmd(raw);};
+ const oldBarge=acceptBarge464;acceptBarge464=function(raw){if(nlhContext571()){if(!barge464())return false;const t=vc239Norm(raw),spoken=vc239Norm(activeSpeech436?.text||'');if(spoken&&(' '+spoken+' ').includes(' '+t+' '))return false;return !!nlhRoute571(raw);}return oldBarge(raw);};
+ // Correct dealer changes in PLO setups without disturbing the existing position vocabulary.
+ const oldStart=startSession211;startSession211=function(...args){const prior=s,oldDealer=dealer571(),kind=modeOfGame571(settings),seats=seats571();
+  if(['choice','orbit','standard'].includes(kind)&&args[0]!=null&&!seats.includes(args[0])&&seats.length>=3&&!args[1])args[0]=nextSeat571(seats,args[0]);
+  const ret=oldStart(...args);
+  if(ret&&prior&&!prior.manualNlh571&&!prior.end&&!prior.bomb&&kind==='standard'&&currentMode571()==='PLO'&&dealer571()!==oldDealer&&before210()){const p=expectedPlan571('PLO',dealer571());if(p.mode==='PLO'&&!p.bonus)savePlan571(freshPlan571(kind,'PLO',dealer571()));}
+  return ret;
+ };
+ const oldRun=run240;run240=function(q){if(q?.[0]==='position'&&!s?.manualNlh571&&modeOfGame571(settings)==='orbit'&&before210()&&!s.bomb){const from=dealer571(),p=expectedPlan571('PLO',from),ret=oldRun(q),to=dealer571();if(ret!==false&&to!==from){const step=advancePlan571(p,'PLO',from,seats571(),to);if(step.mode==='NLH')return startMode571('NLH',to,step.plan,5,true);savePlan571(step.plan);}return ret;}return oldRun(q);};
+ const oldModePopup=modePopup240;modePopup240=function(fresh=false){if(!fresh&&allowSwitch571())return openMode571();return oldModePopup(fresh);};
+ window.resetMixed571=()=>{window.finishCards571?.();savePlan571(null);};
+ // Settings changes do not leave a stale active game plan behind.
+ const oldSave=$('settingsSave').onclick;$('settingsSave').onclick=function(e){const before=modeOfGame571(settings),ret=oldSave?.call(this,e);if(before!==modeOfGame571(settings)&&s)savePlan571(freshPlan571(modeOfGame571(settings),currentMode571()==='Bomb-Pot'?'PLO':currentMode571(),dealer571()));if(s?.manualNlh571)paintNlh571();return ret;};
+ if(s?.manualNlh571)render();
 })();
 </script></html>
