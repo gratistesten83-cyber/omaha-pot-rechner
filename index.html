@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101513">
-<title>Omaha Pot Rechner V2.5.71</title>
+<title>Omaha Pot Rechner V2.5.73</title>
 <style>
 * {
   box-sizing:border-box
@@ -185,7 +185,7 @@ header{font-size:1.6rem;line-height:1.05} #heard{margin-bottom:5px;font-weight:4
 #playerDone,#wordsDialog button[id$="Done"]{width:100%}
 #settingsHome button[hidden],#profileHome[hidden]{display:none!important} #profileHome button,#geberRows button,#fbSave,#fbBack,#fbControls button{background:#176534;color:white;min-height:44px;border-radius:12px;margin:5px 0} #geberRows label{display:block;padding:12px;border:1px solid #40594c;border-radius:12px;margin:10px 0} #geberRows input{font-size:22px;font-weight:bold;width:100%} #fbControls section{padding:12px;border:1px solid #40594c;border-radius:12px;margin:12px 0} #fbControls input[type=range]{width:100%;accent-color:#36b65a} </style>
 <main>
-<section id="gameView"><div class="topline"><span id="appVersion">V2.5.71</span><div id="heard" aria-live="polite"></div><span aria-hidden="true"></span></div><header>
+<section id="gameView"><div class="topline"><span id="appVersion">V2.5.73</span><div id="heard" aria-live="polite"></div><span aria-hidden="true"></span></div><header>
 <span id="street">BEREIT</span>
 
 <span id="count">0 Spieler</span>
@@ -1362,7 +1362,7 @@ const command210=command;command=function(raw){const t=corrected(raw).replace(/[
 // Shared engine, alternate presentation.
 const oldNum210=num;num=function(t){const x=norm(t).replace(/\s+/g,' ');if(/^(halber|ein halber|fuenfzig klein|50 klein)$/.test(x))return .5;const m=x.match(/^(.+?)\s+halb$/);if(m){const v=oldNum210(m[1]);return v!==null&&Number.isInteger(v)?v+.5:null;}return oldNum210(t);};
 let compact210=localStorage.getItem('omahaView210')==='compact', session210=false, absent210=new Set(), pending210=null;
-const root210=document.createElement('section');root210.id='compact210';root210.innerHTML=`<div class="cHead"><div id="cMode"></div><button id="cMenu" aria-label="Menü">☰</button><div id="cCount"></div></div><nav id="cNav" hidden><button data-menu="settingsOpen">⚙ Einstellungen <span class="version216">V2.5.71</span></button><button data-menu="switch">▣ Spielansicht wechseln</button><button data-menu="rosterOpen">♧ Tischbelegung</button><button data-menu="geberOpen">♩ Geberprofile</button><button data-menu="newgame">⊕ Neues Spiel</button><button data-menu="close">Schließen</button></nav><div class="cHeader"><div id="cAbsent"></div><div><h2 id="cStreet"></h2><small>GESAMTPOT</small><h2 id="cPot"></h2></div><div id="cRight"></div></div><div id="cInfo"></div><div id="cBefore"></div><div class="cRow"><button id="cNext">FLOP</button><button id="cAll">ALL-IN</button></div><div class="cBig"><button id="cMax"><span class="potLine217">POT</span><span class="potLine217">RAISE</span><strong id="cMaxValue" class="potLine217"></strong></button><div><button id="cNew">Neue Hand</button><button id="cUndo">↶<br>Rückgängig</button></div></div><div class="cInput" id="cInput"><button id="cPad" aria-label="Zahlenpad">▦</button></div><div class="cRow" id="cBottom"><button id="cCall">CALL</button><button id="cFold">FOLD</button></div><div id="cStatus" role="status"></div>`;
+const root210=document.createElement('section');root210.id='compact210';root210.innerHTML=`<div class="cHead"><div id="cMode"></div><button id="cMenu" aria-label="Menü">☰</button><div id="cCount"></div></div><nav id="cNav" hidden><button data-menu="settingsOpen">⚙ Einstellungen <span class="version216">V2.5.73</span></button><button data-menu="switch">▣ Spielansicht wechseln</button><button data-menu="rosterOpen">♧ Tischbelegung</button><button data-menu="geberOpen">♩ Geberprofile</button><button data-menu="newgame">⊕ Neues Spiel</button><button data-menu="close">Schließen</button></nav><div class="cHeader"><div id="cAbsent"></div><div><h2 id="cStreet"></h2><small>GESAMTPOT</small><h2 id="cPot"></h2></div><div id="cRight"></div></div><div id="cInfo"></div><div id="cBefore"></div><div class="cRow"><button id="cNext">FLOP</button><button id="cAll">ALL-IN</button></div><div class="cBig"><button id="cMax"><span class="potLine217">POT</span><span class="potLine217">RAISE</span><strong id="cMaxValue" class="potLine217"></strong></button><div><button id="cNew">Neue Hand</button><button id="cUndo">↶<br>Rückgängig</button></div></div><div class="cInput" id="cInput"><button id="cPad" aria-label="Zahlenpad">▦</button></div><div class="cRow" id="cBottom"><button id="cCall">CALL</button><button id="cFold">FOLD</button></div><div id="cStatus" role="status"></div>`;
 $('gameView').before(root210);const mic210=$('mic'),cmd210=$('cmd'),micHome210=mic210.parentNode,cmdHome210=cmd210.parentNode;
 const css210=document.createElement('style');css210.textContent=`#compact210{background:#101210;color:#D0D6D2;padding:12px;border-radius:12px}#compact210[hidden],#cNav[hidden]{display:none!important}#compact210 button{color:#D0D6D2;background:#414541;border:0;border-radius:7px;min-height:44px;font-weight:bold}#compact210 h2{margin:0;color:#D0D6D2;font-size:1.55rem}#compact210 .cHead,#compact210 .cHeader{display:grid;grid-template-columns:1fr 2fr 1fr;gap:4px;text-align:center;align-items:start}#cMode,#cAbsent{text-align:left}#cMode{color:#509eff;font-weight:bold;font-size:1.3rem}#cCount,#cRight{text-align:right}#cCount{font-size:1.3rem;font-weight:bold}#cMenu{justify-self:center;min-height:32px!important;width:48px}#cNav{background:#292d29;padding:8px;border-radius:8px;margin:8px 0}#cNav button{display:block;width:100%;text-align:left;background:transparent;border-bottom:1px solid #444;border-radius:0;padding:16px 8px}#cNav button:last-child{text-align:center;border:1px solid #666;border-radius:24px;margin-top:8px}#cAbsent button{display:block;min-height:22px;background:transparent;padding:0;font-size:.75rem;font-weight:normal}#cRight{font-size:.8rem}#cInfo{border-block:1px solid #343834;margin:10px 0;padding:6px 0}#cInfo div{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:bold;padding:3px 0}.cRow,.cInput{display:flex;gap:6px;margin-top:8px}.cRow button{flex:1;min-width:0}.cBig{display:grid;grid-template-columns:2fr 1fr;gap:6px;height:108px;margin-top:8px}.cBig>div{display:grid;grid-template-rows:1fr 2fr;gap:4px}.cBig>div button{min-height:0!important;padding:2px}#cMax{background:#d77a16!important;font-size:1.15rem}#cMaxValue{font-size:1.6rem}#cNew{background:#91df78!important;color:#102710!important}#cNext{background:#ffd600!important;color:#111!important}#cAll,#cFold{background:#b52828!important}#cCall{background:#238536!important}#compact210 #mic{background:#2165bb;font-size:.72rem;flex:1}#compact210 #mic.on{background:#238536}#cInput #cmd{flex:7;min-width:0;width:0}#cPad{flex:1;min-width:0;padding:0}#cBefore button{min-height:32px;margin:2px;padding:4px 8px}#cStatus{font-size:.8rem;color:#ffb66c}body.compact210 #gameView,body.compact210 #controls,body.compact210 #controlsToggle{display:none!important}body.compact210 #settle:not([hidden]){display:block}#pad210{background:#252925;color:white;width:min(92vw,420px)}#pad210::backdrop{background:#000a}#pad210 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pad210 button{min-height:60px;font-size:1.6rem;background:#414541;color:white}#pad210 output{display:block;text-align:right;font-size:2rem;padding:12px}#pad210 #padOK{width:100%;background:#238536;margin-top:8px}#pad210 .padFooter533{display:flex;gap:8px;margin-top:8px}#pad210 .padFooter533 button{flex:1;min-width:0;width:100%;font-size:clamp(16px,5vw,25px);min-height:clamp(42px,7dvh,60px);padding:4px}#pad210 #padMode533[hidden]{display:none!important}#pad210 #padMode533{background:#403435!important;color:#C47777!important}#pad210[data-mode533="allin"] #padMode533{background:#405B70!important;color:#D0D6D2!important}#pad210[data-mode533="allin"] #padOK{background:#403435!important;color:#C47777!important}#pad210[data-mode533="allin"] h2{color:#C47777!important}`;document.head.append(css210);
 function setView210(v){compact210=v;localStorage.setItem('omahaView210',v?'compact':'classic');document.body.classList.toggle('compact210',v);root210.hidden=!v;if(v){($('cMenu')||$('cFold')).before(mic210);$('cInput').prepend(cmd210);}else{micHome210.prepend(mic210);cmdHome210.prepend(cmd210);}render();}
@@ -1696,7 +1696,7 @@ const b230=(parent,label,fn,cls='')=>button224(parent,label,fn,cls);
 function page230(title){screen230=title;home230.hidden=false;document.body.classList.add('homeActive230');home230.replaceChildren();node224('h1',home230,title);return home230;}
 function leave230(){home230.hidden=true;document.body.classList.remove('homeActive230');view230=true;setView210(true);if(settings.micMode==='continuous'){unlock();mic=true;micUI();resumeRecognition();}}
 function back230(fn=dashboard230){b230(home230,'Zurück',fn,'gray230');}
-function dashboard230(){if(settings.micMode!=='continuous')cancelMic();const r=page230('Home Game');const row=node224('div',r,undefined,'eveningHome463');const resume=b230(row,'ABEND FORTSETZEN',resumeEvening463,'big230');resume.disabled=!s&&!loadLocal('omahaSession230',null)?.s;b230(row,'NEUER ABEND',newEvening463,'big230 plo242');b230(r,'⚙ Einstellungen',()=> $('settingsOpen').click(),'gray230');b230(r,'⚡ Schnelleinstellungen',()=>quickMenu230(true),'gray230');node224('small',r,'Home Game · V2.5.71');}
+function dashboard230(){if(settings.micMode!=='continuous')cancelMic();const r=page230('Home Game');const row=node224('div',r,undefined,'eveningHome463');const resume=b230(row,'ABEND FORTSETZEN',resumeEvening463,'big230');resume.disabled=!s&&!loadLocal('omahaSession230',null)?.s;b230(row,'NEUER ABEND',newEvening463,'big230 plo242');b230(r,'⚙ Einstellungen',()=> $('settingsOpen').click(),'gray230');b230(r,'⚡ Schnelleinstellungen',()=>quickMenu230(true),'gray230');node224('small',r,'Home Game · V2.5.73');}
 function cash230(){const r=page230('CashGame');for(const m of ['PLO','Bomb-Pot'])b230(r,m,()=>{mode230=m;view230=true;startPage230()},'big230 '+(m==='PLO'?'plo242':'bomb242'));back230();}
 function tournament230(){const r=page230('Turnier');for(const m of ['PLO','Turnier fortsetzen'])b230(r,m,()=>alert('Turnierverwaltung ist noch nicht verfügbar.'),'blue230 big230');back230();}
 function design230(){const r=page230('Design Ansicht'),row=node224('div',r,undefined,'pair230');for(const [v,l] of [[false,'Voll'],[true,'Kompakt']])b230(row,l,()=>{view230=v;startPage230()},'big230');back230(cash230);}
@@ -3156,7 +3156,7 @@ sync();
 #nlhCalc571 span{color:#A1B3C0}
 #nlhBlock571{display:flex;flex-direction:column;flex:1;min-height:0;border:1px solid #46584E;border-radius:12px;background:#26352F;padding:6px;gap:5px}
 #compact210 #nlhTime571{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:116px;flex:1;box-sizing:border-box;border-radius:10px;padding:4px}
-#compact210 #nlhTime571 #nlhStandby571{border:0!important;background:transparent!important;width:100%;min-height:100px!important;color:#82B598!important;font-size:clamp(25px,7vw,34px);line-height:1.12}
+#compact210 #nlhTime571 #nlhStandby571{border:0!important;background:transparent!important;width:100%;min-height:100px!important;color:#82B598!important;font-size:clamp(26px,8vw,40px);line-height:1.1}
 #nlhStandby571 span{display:block;color:#A1B3C0}
 #nlhTime571.timerHost559 #nlhStandby571{display:none!important}
 #nlhTime571:not(.timerHost559) #nlhActive571{display:none!important}
@@ -3239,6 +3239,7 @@ sync();
   }
   if(!ok){savePlan571(oldPlan);return false;}
   if(announce&&mode!==oldMode&&mode!=='Bomb-Pot')announceMode571(mode);
+  if(mode==='NLH'){const dealer=s.p.find(p=>p.seat===s.dealerSeat211),label=dealer&&!anonymous472()?audioName(dealer):'Platz '+s.dealerSeat211;speak('Neue Hand, Dealer ist '+label,true,settings.speechRate,0);}
   return true;
  }
  function choiceMode571(fn){
@@ -3277,7 +3278,7 @@ sync();
   if(kind==='choice')return choiceMode571(m=>startMode571(m,step.seat,freshPlan571(kind,m,step.seat),5,false));
   return startMode571(step.mode,step.seat,step.plan,5,true);
  };
- // The preexisting button captures next230 by a closure; use the same hold/confirmation for the NLH button.
+ // NLH begins the next hand on a single tap; the existing PLO/Bomb hold behavior is unchanged.
  const view=document.createElement('section');view.id='nlhView571';view.hidden=true;
  view.innerHTML='<div id="nlhHeader571"><button type="button" id="nlhMode571">NLH</button><button type="button" id="nlhDealer571"><small>DEALER</small><span></span></button><div id="nlhCount571"></div></div><button type="button" id="nlhCalc571">NLH <span>RECHNER</span></button><div id="nlhBlock571"><div id="nlhTime571"><button type="button" id="nlhStandby571">TIME <span>STANDBY</span></button><div id="nlhActive571"></div></div><div id="nlhSeats571"></div></div><button type="button" id="nlhNew571">NEUE HAND</button>';
  root210.insertBefore(view,$('foot223'));
@@ -3287,7 +3288,7 @@ sync();
  $('nlhDealer571').onclick=revealFoot571;
  $('nlhCalc571').onclick=()=>window.openCalc571();
  $('nlhStandby571').onclick=()=>window.nlhTimer571.start(null);
- bindHold223($('nlhNew571'),'new',()=>next230());
+ direct240($('nlhNew571'),()=>next230());
  function seatTap571(seat){const timer=window.nlhTimer571;if(timer.seat()===seat&&['running','expired'].includes(timer.phase()))return timer.card();return timer.start(seat);}
  let seatMarkup='';
  function paintNlh571(){
