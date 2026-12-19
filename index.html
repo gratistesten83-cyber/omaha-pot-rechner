@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101513">
-<title>Omaha Pot Rechner V2.5.58</title>
+<title>Omaha Pot Rechner V2.5.59</title>
 <style>
 * {
   box-sizing:border-box
@@ -185,7 +185,7 @@ header{font-size:1.6rem;line-height:1.05} #heard{margin-bottom:5px;font-weight:4
 #playerDone,#wordsDialog button[id$="Done"]{width:100%}
 #settingsHome button[hidden],#profileHome[hidden]{display:none!important} #profileHome button,#geberRows button,#fbSave,#fbBack,#fbControls button{background:#176534;color:white;min-height:44px;border-radius:12px;margin:5px 0} #geberRows label{display:block;padding:12px;border:1px solid #40594c;border-radius:12px;margin:10px 0} #geberRows input{font-size:22px;font-weight:bold;width:100%} #fbControls section{padding:12px;border:1px solid #40594c;border-radius:12px;margin:12px 0} #fbControls input[type=range]{width:100%;accent-color:#36b65a} </style>
 <main>
-<section id="gameView"><div class="topline"><span id="appVersion">V2.5.58</span><div id="heard" aria-live="polite"></div><span aria-hidden="true"></span></div><header>
+<section id="gameView"><div class="topline"><span id="appVersion">V2.5.59</span><div id="heard" aria-live="polite"></div><span aria-hidden="true"></span></div><header>
 <span id="street">BEREIT</span>
 
 <span id="count">0 Spieler</span>
@@ -409,7 +409,7 @@ function parseStart(raw){ raw=raw.replace(/straddle[ -]+button/g,"button straddl
 const streets = ['PREFLOP', 'FLOP', 'TURN', 'RIVER'];
 let actionRevision539=0;
 function save() { actionRevision539++; h.push(clone(s)); }
-function voiceState539(){const q=live443();return {hand:s,turn:s?.turn,street:s?.street,revision:actionRevision539,history:h.length,queue:q,next:q?.next,call:q?.call,count:q?.events.length,step:dialogStep,question,quick:quickPending,end:s?.end,wait:s?.wait,showdown:s?.showdown221};}
+function voiceState539(){const q=live443();return {hand:s,turn:s?.turn,street:s?.street,revision:actionRevision539,history:h.length,queue:q,next:q?.next,call:q?.call,count:q?.events.length,step:dialogStep,question,quick:quickPending,end:s?.end,wait:s?.wait,showdown:s?.showdown221,timer:typeof timerStamp559==='function'?timerStamp559():null};}
 function voiceStateSame539(a){const b=voiceState539();return Object.keys(a).every(k=>a[k]===b[k]);}
 function isMax539(raw){return isMaxWord541(raw);}
 function error(t) { $('status').textContent = t; if(settings.errorVoice)speak(t,true); return false; }
@@ -941,7 +941,7 @@ function startMic() {
     if (!R) { cancelMic(); return error('Spracherkennung nicht verfügbar. Dieser Browser unterstützt die benötigte Sprachschnittstelle nicht. Texteingabe bleibt verfügbar.'); }
     const r = new R(); rec = r; const consumed519=new Set(); let failure490=null, started490=false;let speechState539=voiceState539(),speechPending543=false,stopRequested543=false;const resultStates542=new Map();let soundPending554=false,soundState554=null,finalSeen554=false,flushEcho554='';
     const exactAction543=t=>{const w=vc239Norm(t);return (isMaxWord541(w)||addedAction543(w))&&phraseGroupsLive415().some(g=>g[1].includes(w))&&route241(t)?.[0]==='action';};
-    const actionFresh543=(t,i)=>!(isMax539(t)||exactAction543(t)||vocabCheck503(t).keys.some(k=>isMaxWord541(k)||addedAction543(k)))||voiceStateSame539(i===undefined?speechState539:(resultStates542.get(i)||speechState539)); const ptt = settings.micMode === 'ptt';
+    const actionFresh543=(t,i)=>!((typeof timerVoiceGuard559==='function'&&timerVoiceGuard559(t))||isMax539(t)||exactAction543(t)||vocabCheck503(t).keys.some(k=>isMaxWord541(k)||addedAction543(k)))||voiceStateSame539(i===undefined?speechState539:(resultStates542.get(i)||speechState539)); const ptt = settings.micMode === 'ptt';
     r.lang = recognitionLang(); r.continuous = settings.micMode !== 'manual' && !tapPTT(); r.interimResults = ['continuous','wake'].includes(settings.micMode) || selectionContext518() || tapPTT() || (settings.instant438!==false && !ptt); r.maxAlternatives=5;
     r.onstart = () => { if (rec === r) { started490=true;continuousFailures=0; listening = true; if(!finishing)micStarted535(r); if(tapPTT()&&mic&&!tapDeadline)armTapWait(); if (finishing) try { r.stop(); } catch {} } };
     r.onspeechstart=()=>{if(rec===r){speechState539=voiceState539();speechPending543=true;finalSeen554=false;}if(rec===r&&tapPTT()&&mic)protectTapSpeech();if(rec===r&&settings.micMode==='wake')wakeTalking231=true;};
@@ -1362,7 +1362,7 @@ const command210=command;command=function(raw){const t=corrected(raw).replace(/[
 // Shared engine, alternate presentation.
 const oldNum210=num;num=function(t){const x=norm(t).replace(/\s+/g,' ');if(/^(halber|ein halber|fuenfzig klein|50 klein)$/.test(x))return .5;const m=x.match(/^(.+?)\s+halb$/);if(m){const v=oldNum210(m[1]);return v!==null&&Number.isInteger(v)?v+.5:null;}return oldNum210(t);};
 let compact210=localStorage.getItem('omahaView210')==='compact', session210=false, absent210=new Set(), pending210=null;
-const root210=document.createElement('section');root210.id='compact210';root210.innerHTML=`<div class="cHead"><div id="cMode"></div><button id="cMenu" aria-label="Menü">☰</button><div id="cCount"></div></div><nav id="cNav" hidden><button data-menu="settingsOpen">⚙ Einstellungen <span class="version216">V2.5.58</span></button><button data-menu="switch">▣ Spielansicht wechseln</button><button data-menu="rosterOpen">♧ Tischbelegung</button><button data-menu="geberOpen">♩ Geberprofile</button><button data-menu="newgame">⊕ Neues Spiel</button><button data-menu="close">Schließen</button></nav><div class="cHeader"><div id="cAbsent"></div><div><h2 id="cStreet"></h2><small>GESAMTPOT</small><h2 id="cPot"></h2></div><div id="cRight"></div></div><div id="cInfo"></div><div id="cBefore"></div><div class="cRow"><button id="cNext">FLOP</button><button id="cAll">ALL-IN</button></div><div class="cBig"><button id="cMax"><span class="potLine217">POT</span><span class="potLine217">RAISE</span><strong id="cMaxValue" class="potLine217"></strong></button><div><button id="cNew">Neue Hand</button><button id="cUndo">↶<br>Rückgängig</button></div></div><div class="cInput" id="cInput"><button id="cPad" aria-label="Zahlenpad">▦</button></div><div class="cRow" id="cBottom"><button id="cCall">CALL</button><button id="cFold">FOLD</button></div><div id="cStatus" role="status"></div>`;
+const root210=document.createElement('section');root210.id='compact210';root210.innerHTML=`<div class="cHead"><div id="cMode"></div><button id="cMenu" aria-label="Menü">☰</button><div id="cCount"></div></div><nav id="cNav" hidden><button data-menu="settingsOpen">⚙ Einstellungen <span class="version216">V2.5.59</span></button><button data-menu="switch">▣ Spielansicht wechseln</button><button data-menu="rosterOpen">♧ Tischbelegung</button><button data-menu="geberOpen">♩ Geberprofile</button><button data-menu="newgame">⊕ Neues Spiel</button><button data-menu="close">Schließen</button></nav><div class="cHeader"><div id="cAbsent"></div><div><h2 id="cStreet"></h2><small>GESAMTPOT</small><h2 id="cPot"></h2></div><div id="cRight"></div></div><div id="cInfo"></div><div id="cBefore"></div><div class="cRow"><button id="cNext">FLOP</button><button id="cAll">ALL-IN</button></div><div class="cBig"><button id="cMax"><span class="potLine217">POT</span><span class="potLine217">RAISE</span><strong id="cMaxValue" class="potLine217"></strong></button><div><button id="cNew">Neue Hand</button><button id="cUndo">↶<br>Rückgängig</button></div></div><div class="cInput" id="cInput"><button id="cPad" aria-label="Zahlenpad">▦</button></div><div class="cRow" id="cBottom"><button id="cCall">CALL</button><button id="cFold">FOLD</button></div><div id="cStatus" role="status"></div>`;
 $('gameView').before(root210);const mic210=$('mic'),cmd210=$('cmd'),micHome210=mic210.parentNode,cmdHome210=cmd210.parentNode;
 const css210=document.createElement('style');css210.textContent=`#compact210{background:#101210;color:#D0D6D2;padding:12px;border-radius:12px}#compact210[hidden],#cNav[hidden]{display:none!important}#compact210 button{color:#D0D6D2;background:#414541;border:0;border-radius:7px;min-height:44px;font-weight:bold}#compact210 h2{margin:0;color:#D0D6D2;font-size:1.55rem}#compact210 .cHead,#compact210 .cHeader{display:grid;grid-template-columns:1fr 2fr 1fr;gap:4px;text-align:center;align-items:start}#cMode,#cAbsent{text-align:left}#cMode{color:#509eff;font-weight:bold;font-size:1.3rem}#cCount,#cRight{text-align:right}#cCount{font-size:1.3rem;font-weight:bold}#cMenu{justify-self:center;min-height:32px!important;width:48px}#cNav{background:#292d29;padding:8px;border-radius:8px;margin:8px 0}#cNav button{display:block;width:100%;text-align:left;background:transparent;border-bottom:1px solid #444;border-radius:0;padding:16px 8px}#cNav button:last-child{text-align:center;border:1px solid #666;border-radius:24px;margin-top:8px}#cAbsent button{display:block;min-height:22px;background:transparent;padding:0;font-size:.75rem;font-weight:normal}#cRight{font-size:.8rem}#cInfo{border-block:1px solid #343834;margin:10px 0;padding:6px 0}#cInfo div{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:bold;padding:3px 0}.cRow,.cInput{display:flex;gap:6px;margin-top:8px}.cRow button{flex:1;min-width:0}.cBig{display:grid;grid-template-columns:2fr 1fr;gap:6px;height:108px;margin-top:8px}.cBig>div{display:grid;grid-template-rows:1fr 2fr;gap:4px}.cBig>div button{min-height:0!important;padding:2px}#cMax{background:#d77a16!important;font-size:1.15rem}#cMaxValue{font-size:1.6rem}#cNew{background:#91df78!important;color:#102710!important}#cNext{background:#ffd600!important;color:#111!important}#cAll,#cFold{background:#b52828!important}#cCall{background:#238536!important}#compact210 #mic{background:#2165bb;font-size:.72rem;flex:1}#compact210 #mic.on{background:#238536}#cInput #cmd{flex:7;min-width:0;width:0}#cPad{flex:1;min-width:0;padding:0}#cBefore button{min-height:32px;margin:2px;padding:4px 8px}#cStatus{font-size:.8rem;color:#ffb66c}body.compact210 #gameView,body.compact210 #controls,body.compact210 #controlsToggle{display:none!important}body.compact210 #settle:not([hidden]){display:block}#pad210{background:#252925;color:white;width:min(92vw,420px)}#pad210::backdrop{background:#000a}#pad210 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pad210 button{min-height:60px;font-size:1.6rem;background:#414541;color:white}#pad210 output{display:block;text-align:right;font-size:2rem;padding:12px}#pad210 #padOK{width:100%;background:#238536;margin-top:8px}#pad210 .padFooter533{display:flex;gap:8px;margin-top:8px}#pad210 .padFooter533 button{flex:1;min-width:0;width:100%;font-size:clamp(16px,5vw,25px);min-height:clamp(42px,7dvh,60px);padding:4px}#pad210 #padMode533[hidden]{display:none!important}#pad210 #padMode533{background:#403435!important;color:#C47777!important}#pad210[data-mode533="allin"] #padMode533{background:#405B70!important;color:#D0D6D2!important}#pad210[data-mode533="allin"] #padOK{background:#403435!important;color:#C47777!important}#pad210[data-mode533="allin"] h2{color:#C47777!important}`;document.head.append(css210);
 function setView210(v){compact210=v;localStorage.setItem('omahaView210',v?'compact':'classic');document.body.classList.toggle('compact210',v);root210.hidden=!v;if(v){($('cMenu')||$('cFold')).before(mic210);$('cInput').prepend(cmd210);}else{micHome210.prepend(mic210);cmdHome210.prepend(cmd210);}render();}
@@ -1696,7 +1696,7 @@ const b230=(parent,label,fn,cls='')=>button224(parent,label,fn,cls);
 function page230(title){screen230=title;home230.hidden=false;document.body.classList.add('homeActive230');home230.replaceChildren();node224('h1',home230,title);return home230;}
 function leave230(){home230.hidden=true;document.body.classList.remove('homeActive230');view230=true;setView210(true);if(settings.micMode==='continuous'){unlock();mic=true;micUI();resumeRecognition();}}
 function back230(fn=dashboard230){b230(home230,'Zurück',fn,'gray230');}
-function dashboard230(){if(settings.micMode!=='continuous')cancelMic();const r=page230('Home Game');const row=node224('div',r,undefined,'eveningHome463');const resume=b230(row,'ABEND FORTSETZEN',resumeEvening463,'big230');resume.disabled=!s&&!loadLocal('omahaSession230',null)?.s;b230(row,'NEUER ABEND',newEvening463,'big230 plo242');b230(r,'⚙ Einstellungen',()=> $('settingsOpen').click(),'gray230');b230(r,'⚡ Schnelleinstellungen',()=>quickMenu230(true),'gray230');node224('small',r,'Home Game · V2.5.58');}
+function dashboard230(){if(settings.micMode!=='continuous')cancelMic();const r=page230('Home Game');const row=node224('div',r,undefined,'eveningHome463');const resume=b230(row,'ABEND FORTSETZEN',resumeEvening463,'big230');resume.disabled=!s&&!loadLocal('omahaSession230',null)?.s;b230(row,'NEUER ABEND',newEvening463,'big230 plo242');b230(r,'⚙ Einstellungen',()=> $('settingsOpen').click(),'gray230');b230(r,'⚡ Schnelleinstellungen',()=>quickMenu230(true),'gray230');node224('small',r,'Home Game · V2.5.59');}
 function cash230(){const r=page230('CashGame');for(const m of ['PLO','Bomb-Pot'])b230(r,m,()=>{mode230=m;view230=true;startPage230()},'big230 '+(m==='PLO'?'plo242':'bomb242'));back230();}
 function tournament230(){const r=page230('Turnier');for(const m of ['PLO','Turnier fortsetzen'])b230(r,m,()=>alert('Turnierverwaltung ist noch nicht verfügbar.'),'blue230 big230');back230();}
 function design230(){const r=page230('Design Ansicht'),row=node224('div',r,undefined,'pair230');for(const [v,l] of [[false,'Voll'],[true,'Kompakt']])b230(row,l,()=>{view230=v;startPage230()},'big230');back230(cash230);}
@@ -2863,5 +2863,130 @@ sync();
  modeLabel.setAttribute('role','button');modeLabel.setAttribute('aria-label','Spielmodus wechseln');modeLabel.tabIndex=0;
  modeLabel.addEventListener('click',open558);
  modeLabel.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open558();}});
+})();
+</script><style id="timerStyle559">
+#timerRules559{border-top:1px solid #46584E;margin-top:18px;padding-top:12px}
+#timerRules559 h3{margin:0 0 12px;color:#91DF78;font-size:1.15rem}
+#timerRules559 .timerRow559{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;margin:10px 0}
+#timerRules559 .timerRow559 button{min-width:60px}
+#timerRules559 input{width:100%;max-width:110px;text-align:right}
+#timerRules559 label{display:flex;align-items:center;justify-content:space-between;margin:6px 0 14px}
+#timerRules559 small{display:block;color:#a6b1a9;margin:6px 0 9px}
+#compact210 #cInfo.timerHost559{position:relative}
+#compact210 #cInfo .timerLed559{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none;z-index:4;overflow:visible}
+#compact210 #cInfo .timerFold559{position:absolute!important;inset:0!important;display:grid!important;place-items:center;pointer-events:none;color:#E85A5A!important;font-size:clamp(54px,18vw,108px)!important;font-weight:800!important;line-height:1!important;z-index:5}
+#compact210 #cInfo.timerExpired559 > :not(.timerFold559){visibility:hidden!important}
+#compact210 #cInfo.timerExpired559 .timerFold559{visibility:visible!important}
+</style><script>
+(()=> {
+ const panel=document.createElement('section');panel.id='timerRules559';
+ panel.innerHTML='<h3>Timer / Time</h3><div class="timerRow559"><b>TIMER</b><button type="button" id="timerOn559">AN</button><button type="button" id="timerOff559">AUS</button></div><label>Spielerzeit (Sekunden)<input id="timerSecs559" type="number" min="1" max="600" step="1" inputmode="numeric"></label><small>Dauerbetrieb: „Bitte“ startet die erste Spielerzeit pro Hand oder Setzrunde.</small><div class="timerRow559"><b>TIME</b><button type="button" id="timeOn559">AN</button><button type="button" id="timeOff559">AUS</button></div><label>Spielerzeit (Sekunden)<input id="timeSecs559" type="number" min="1" max="600" step="1" inputmode="numeric"></label><small>Nur auf Kommando „Time“ oder „Zeit“. Nach Ablauf „Weiter“ zum Fold.</small>';
+ $('page_gameSettings').append(panel);
+ const modeOf559=o=>['timer','time'].includes(o?.turnTimerMode559)?o.turnTimerMode559:'off';
+ const validSecs559=v=>Number.isInteger(Number(v))&&Number(v)>=1&&Number(v)<=600;
+ const secsOf559=(o,key,def)=>validSecs559(o?.[key])?Number(o[key]):def;
+ function paintRules559(){
+  const m=modeOf559(draft);
+  for(const [id,on] of [['timerOn559',m==='timer'],['timerOff559',m!=='timer'],['timeOn559',m==='time'],['timeOff559',m!=='time']]){$(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',String(on));}
+  $('timerSecs559').value=secsOf559(draft,'timerSeconds559',30);$('timeSecs559').value=secsOf559(draft,'timeSeconds559',20);
+ }
+ const oldSettingsUI=settingsUI;settingsUI=function(...a){const result=oldSettingsUI(...a);if(draft)paintRules559();return result;};
+ for(const [id,m] of [['timerOn559','timer'],['timeOn559','time'],['timerOff559','timer'],['timeOff559','time']])$(id).onclick=()=>{if(!draft)return;const on=id.endsWith('On559');if(on)draft.turnTimerMode559=m;else if(modeOf559(draft)===m)draft.turnTimerMode559='off';paintRules559();};
+ $('timerSecs559').oninput=()=>{draft.timerSeconds559=$('timerSecs559').value;};
+ $('timeSecs559').oninput=()=>{draft.timeSeconds559=$('timeSecs559').value;};
+ const oldGame=$('gameSettings').onclick;$('gameSettings').onclick=function(e){const result=oldGame?.call(this,e);if(draft)paintRules559();return result;};
+ const oldSave=$('settingsSave').onclick;$('settingsSave').onclick=function(e){
+  if(!$('page_gameSettings').hidden||draft.timerSeconds559!==undefined||draft.timeSeconds559!==undefined){const a=$('page_gameSettings').hidden?(draft.timerSeconds559??30):$('timerSecs559').value,b=$('page_gameSettings').hidden?(draft.timeSeconds559??20):$('timeSecs559').value;if(!validSecs559(a)||!validSecs559(b)){$('settingError').textContent='Timer / Time: bitte 1–600 ganze Sekunden einstellen.';return;}draft.timerSeconds559=Number(a);draft.timeSeconds559=Number(b);draft.turnTimerMode559=modeOf559(draft);}
+  const result=oldSave?.call(this,e);sync559();return result;
+ };
+ const info=$('cInfo'),ns='http://www.w3.org/2000/svg',led=document.createElementNS(ns,'svg'),fold=document.createElement('div');
+ led.classList.add('timerLed559');led.setAttribute('aria-hidden','true');
+ fold.className='timerFold559';fold.textContent='FOLD';fold.setAttribute('role','status');
+ const segments=Array.from({length:35},()=>{const p=document.createElementNS(ns,'path');p.setAttribute('fill','none');p.setAttribute('stroke-width','4');p.setAttribute('stroke-linecap','butt');p.setAttribute('pathLength','100');p.style.display='none';led.append(p);return p;});
+ let hand=null,street=null,turn=null,mode='off',duration=0,phase='idle',armed=false,left=0,last=null,wasReady=false,frame=0,pathW=0,pathH=0;
+ const green=[53,191,105],orange=[229,160,68],red=[224,77,77];
+ const rgb=c=>'rgb('+c.map(Math.round).join(',')+')';
+ const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+ function game559(){return !!(s&&!s.end&&!s.wait&&!s.showdown221&&actor()&&actor().status==='active');}
+ function ready559(){return !!(game559()&&compact210&&!root210.hidden&&home230.hidden&&!document.hidden&&!standby428&&!dialogStep&&!question&&!training&&!quickPending&&!pending210&&!live443()&&!(bound443?.hand===s&&bound443.id===s.turn)&&!document.querySelector('dialog[open]'));}
+ // The timer is UI-only; it never changes the pot or player state by itself.
+ function config559(){const m=modeOf559(settings);return {m,d:m==='timer'?secsOf559(settings,'timerSeconds559',30):m==='time'?secsOf559(settings,'timeSeconds559',20):0};}
+ function resetClock559(p){phase=p;left=duration*1000;last=null;wasReady=false;}
+ function begin559(){resetClock559('running');last=performance.now();wasReady=ready559();}
+ function detach559(){led.remove();fold.remove();info.classList.remove('timerHost559','timerExpired559');}
+ function geometry559(){
+  const w=info.clientWidth,h=info.clientHeight;if(w===pathW&&h===pathH)return;pathW=w;pathH=h;if(w<20||h<20)return;
+  const a=5,b=5,c=w-5,d=h-5,r=Math.min(13,(w-10)/2,(h-10)/2),mid=w/2;
+  const path='M '+mid+' '+b+' H '+(c-r)+' Q '+c+' '+b+' '+c+' '+(b+r)+' V '+(d-r)+' Q '+c+' '+d+' '+(c-r)+' '+d+' H '+(a+r)+' Q '+a+' '+d+' '+a+' '+(d-r)+' V '+(b+r)+' Q '+a+' '+b+' '+(a+r)+' '+b+' H '+mid;
+  led.setAttribute('viewBox','0 0 '+w+' '+h);for(const p of segments)p.setAttribute('d',path);
+ }
+ function paint559(now,ready){
+  if(mode==='off'||!ready||(phase!=='running'&&phase!=='expired')){detach559();return;}
+  info.classList.add('timerHost559');
+  info.classList.toggle('timerExpired559',phase==='expired');
+  if(phase==='expired'){led.remove();if(fold.parentNode!==info)info.append(fold);return;}
+  fold.remove();if(led.parentNode!==info)info.append(led);geometry559();
+  const total=duration*1000,elapsed=Math.max(0,Math.min(total,total-left)),progress=elapsed/total*100;
+  let pieces=[];
+  function add(a,b,color){const start=Math.max(0,a),end=Math.min(progress,b);if(end>start)pieces.push([start,end,color]);}
+  const tick10=Math.max(0,(duration-10)/duration*100),tick5=Math.max(0,(duration-5)/duration*100);
+  if(left<=3000){add(0,progress,red);led.style.opacity=Math.floor(now/250)%2?'0':'1';}
+  else{
+   led.style.opacity='1';
+   // Old portions keep their color. Blend only the new growing part at each threshold.
+   const fade=Math.min(0.65/duration*100,Math.max(0,tick5-tick10));
+   if(duration>10){add(0,tick10,green);for(let i=0;i<15;i++)add(tick10+fade*i/15,tick10+fade*(i+1)/15,mix(green,orange,(i+0.5)/15));}
+   if(duration>5)add(duration>10?tick10+fade:0,tick5,orange);
+   const fadeRed=Math.min(0.65/duration*100,Math.max(0,(duration-3)/duration*100-tick5));
+   if(duration>5)for(let i=0;i<15;i++)add(tick5+fadeRed*i/15,tick5+fadeRed*(i+1)/15,mix(orange,red,(i+0.5)/15));
+   add(duration>5?tick5+fadeRed:0,progress,red);
+  }
+  for(let i=0;i<segments.length;i++){const p=segments[i],v=pieces[i];if(!v){p.style.display='none';continue;}const [a,b,color]=v;p.style.display='';p.setAttribute('stroke',rgb(color));p.setAttribute('stroke-dasharray',Math.min(progress-a,b-a+0.07)+' 100');p.setAttribute('stroke-dashoffset',String(-a));}
+ }
+ function sync559(now=performance.now()){
+  const cfg=config559(),changed=cfg.m!==mode||cfg.d!==duration;mode=cfg.m;duration=cfg.d;
+  if(mode==='off'){hand=null;street=null;turn=null;armed=false;resetClock559('idle');detach559();if(frame){cancelAnimationFrame(frame);frame=0;}return;}
+  if(changed||hand!==s||street!==s?.street){hand=s;street=s?.street;turn=s?.turn;armed=false;resetClock559(mode==='timer'?'waiting':'idle');}
+  else if(turn!==s?.turn){turn=s?.turn;resetClock559(mode==='timer'?(armed?'running':'waiting'):'idle');}
+  if(!game559()){if(s?.end||s?.wait||s?.showdown221||!s){armed=false;resetClock559(mode==='timer'?'waiting':'idle');}last=null;wasReady=false;detach559();if(frame){cancelAnimationFrame(frame);frame=0;}return;}
+  const ready=ready559();
+  if(phase==='running'){
+   if(ready&&wasReady&&last!==null)left=Math.max(0,left-Math.max(0,now-last));
+   if(left<=0)phase='expired';
+  }
+  last=last===null?now:Math.max(last,now);wasReady=ready;paint559(now,ready);
+  if(phase==='running'&&!frame)frame=requestAnimationFrame(t=>{frame=0;sync559(t);});
+ }
+ function intent559(raw){
+  if(modeOf559(settings)==='off')return null;sync559();if(!ready559())return null;
+  const t=vc239Norm(raw);
+  if(phase==='expired'&&t==='weiter')return 'fold';
+  if(mode==='timer'&&t==='bitte'&&phase==='waiting')return 'start';
+  if(mode==='time'&&/^(?:time|zeit)$/.test(t))return phase==='idle'?'start':'ignore';
+  return null;
+ }
+ function execute559(intent){
+  if(intent==='start'){armed=mode==='timer';begin559();sync559();return true;}
+  if(intent==='fold'){if(phase!=='expired'||!ready559())return false;return act('fold');}
+  return true;
+ }
+ // Contextual, exact commands only. Showdown „Weiter/Bitte“ is untouched.
+ const oldVocab=vocabCheck503;vocabCheck503=function(raw){return intent559(raw)?{ok:true,keys:[]}:oldVocab(raw);};
+ const oldStrict=strictAccept;strictAccept=function(raw){return !!intent559(raw)||oldStrict(raw);};
+ const oldVoice=voiceCommand;voiceCommand=function(raw){const i=intent559(raw);if(i){$('heard').textContent=raw;return execute559(i);}return oldVoice(raw);};
+ const oldExec=executeVoice;executeVoice=function(raw){const i=intent559(raw);return i?execute559(i):oldExec(raw);};
+ const oldCmd=command;command=function(raw){const i=intent559(raw);return i?execute559(i):oldCmd(raw);};
+ // At timeout only a Fold can be booked; existing manual Fold remains an emergency fallback.
+ const oldAct=act;act=function(type,...args){if(modeOf559(settings)!=='off'){sync559();if(phase==='expired'&&game559()&&type!=='fold')return false;}return oldAct(type,...args);};
+ const oldQuick=quickAsk;quickAsk=function(...args){if(modeOf559(settings)!=='off'){sync559();if(phase==='expired'&&game559())return false;}return oldQuick(...args);};
+ info.addEventListener('click',e=>{if(modeOf559(settings)!=='off'){sync559();if(phase==='expired'){e.stopImmediatePropagation();e.preventDefault();}}},true);
+ const oldRender=render;render=function(...args){const result=oldRender(...args);sync559();return result;};
+ // Recognition snapshots reject a late timer command from another player/street.
+ window.timerStamp559=()=>modeOf559(settings)==='off'?null:mode+':'+(phase==='running'&&wasReady&&last!==null&&ready559()&&performance.now()-last>=left?'expired':phase);
+ window.timerVoiceGuard559=raw=>modeOf559(settings)!=='off'&&/^(?:bitte|time|zeit|weiter)$/.test(vc239Norm(raw));
+ document.addEventListener('visibilitychange',()=>{last=null;wasReady=false;sync559();});
+ // When dialogs close, reattach a paused or expired display without restarting it.
+ new MutationObserver(records=>{if(records.some(r=>r.target.tagName==='DIALOG'||r.target===home230||r.target===root210))sync559();}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open','hidden']});
+ sync559();
 })();
 </script></html>
